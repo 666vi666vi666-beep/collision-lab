@@ -161,6 +161,10 @@ table.c3t th.cur{outline:2px solid var(--am);outline-offset:-2px;border-radius:6
 table.c3t input.c3i{width:100%;min-width:84px;min-height:38px;font-size:calc(14px*var(--fs));padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);text-align:right}
 table.c3t input.bad{border-color:#ef4444;border-width:2px}
 table.c3t td{padding:5px 6px}
+
+.cverd{margin-top:12px;padding:10px 14px;border-radius:10px;border-left:4px solid var(--am);background:var(--on);font-size:calc(14.5px*var(--fs))}
+.cverd.over{border-left-color:#ef4444}
+.cverd.under{border-left-color:#22c55e}
 .badge{font-size:calc(13px*var(--fs));color:var(--am);border:1px solid var(--am);border-radius:999px;padding:3px 10px}
 .mnol{margin:0;padding-left:1.3em;line-height:1.9}
 .cmpbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
@@ -400,19 +404,24 @@ thead th{color:var(--mute);font-weight:400}
   <div class="tgrid" id="mngrid"></div>
  </section>
  <section class="info alt" id="game">
-  <h2 data-t="g_h">เกมฝึกทักษะ</h2>
-  <p class="lead" data-t="g_sub2">เลือกเกมที่ต้องการแล้วกดเริ่มเล่น เกมจะแสดงเมื่อกดปุ่มเท่านั้น</p>
+  <h2 data-t="g_h">แบบฝึกคำนวณ</h2>
+  <p class="lead" data-t="g_sub2">แบบฝึกสองชุดที่ใช้สมการชุดเดียวกับหน้าจำลอง คำนวณคำตอบก่อน แล้วกดตรวจเพื่อดูวิธีทำ แบบฝึกจะแสดงเมื่อกดปุ่มเท่านั้น</p>
   <div class="gpick" id="gpick">
-   <article class="gcard"><div class="em">🎱</div><h3 data-t="g1_t">เกมบิลเลียดฝึกการชน</h3><p data-t="g1_d">ยิงลูกให้ลงหลุม ปรับค่า e แล้วดูมุมแยกและพลังงานที่สูญเสียของการชนแต่ละครั้ง</p><button data-g="pool" data-t="g_start">▶ เริ่มเล่น</button></article>
+   <article class="gcard"><div class="em">🎱</div><h3 data-t="g1_t">โจทย์หาแนวการชน</h3><p data-t="g1_d">คำนวณมุมเล็งจากตำแหน่งลูกและหลุมเป้าหมาย แล้วยิงตามคำตอบเพื่อตรวจสอบ</p><button data-g="pool" data-t="g_start">▶ เริ่มทำโจทย์</button></article>
    <article class="gcard"><div class="em">🚗</div><h3 data-t="g2_t">เกมนักสืบอุบัติเหตุ</h3><p data-t="g2_d">อ่านหลักฐานจากรอยไถล แล้วคำนวณย้อนกลับหาความเร็วของรถก่อนชน</p><button data-g="crash" data-t="g_start">▶ เริ่มเล่น</button></article>
   </div>
   <div class="gpanel" id="gpool" hidden>
-   <div class="gbar"><button data-gclose="1" data-t="g_close">✕ ปิดเกม</button><button id="gnew" data-t="g_reset">↺ เริ่มใหม่</button>
+   <div class="gbar"><button data-gclose="1" data-t="g_close">✕ ปิด</button><button id="gnew" data-t="g_newq">↺ โจทย์ใหม่</button><span class="gscore" id="gScore"></span>
     <label class="lbl"><span data-t="g_e">ค่า e</span><input type="range" id="gE" min="0.3" max="1" step="0.02" value="0.96"><output id="gEv">0.96</output></label></div>
-   <div class="gwrap"><canvas id="gcv" aria-label="pool game"></canvas><div class="gstat" id="gStat"></div></div>
+   <div class="gwrap"><canvas id="gcv" aria-label="line of impact problem"></canvas>
+    <div class="cgrid"><div><h4 data-t="g_h1">ข้อมูลโจทย์</h4><div id="gGiven"></div></div>
+     <div><h4 data-t="g_h2">คำถาม</h4><p class="note" data-t="g_q">ต้องเล็งลูกขาว C ไปในทิศใด (องศา วัดจากแกน +x ทวนเข็มนาฬิกา) จึงจะทำให้ลูก O ลงหลุมเป้าหมาย</p>
+      <div class="row"><input type="number" id="gAns" step="0.1" inputmode="decimal" placeholder="0.0"><button id="gShootB" data-t="g_shoot">ยิงตามคำตอบ</button></div>
+      <button id="gSolB" class="link" data-t="g_sol">ดูวิธีทำ</button><div class="cmsg" id="gMsg"></div></div></div>
+    <div id="gSol"></div><div class="gstat" id="gStat"></div></div>
   </div>
   <div class="gpanel" id="gcrash" hidden>
-   <div class="gbar"><button data-gclose="1" data-t="g_close">✕ ปิดเกม</button><button id="cNewB" data-t="c_new">↺ โจทย์ใหม่</button><span class="gscore" id="cScore"></span></div>
+   <div class="gbar"><button data-gclose="1" data-t="g_close">✕ ปิด</button><button id="cNewB" data-t="c_new">↺ โจทย์ใหม่</button><span class="gscore" id="cScore"></span></div>
    <div class="gwrap"><canvas id="ccv" aria-label="accident diagram"></canvas>
     <div class="cgrid"><div><h4 data-t="c_h1">หลักฐานที่พบ</h4><div id="cGiven"></div></div>
      <div><h4 data-t="c_h2">คำถาม</h4><p class="note" data-t="c_q">รถ A วิ่งด้วยความเร็วเท่าใดก่อนชน (m/s)</p>
@@ -451,7 +460,7 @@ const T0={
   snote:'ไม่มีแรงภายนอก ความเร็วจึงคงที่ทั้งก่อนและหลังชน และเปลี่ยนทันทีที่ t = 0 (ขณะชน)',
   dnote:'ระยะห่างระหว่างจุดศูนย์กลาง ลดลงจนเท่ากับ rA + rB = 2 m ขณะชน แล้วเพิ่มขึ้นหลังแยกจากกัน',
   nocol:'ไม่เกิดการชน: ลูก A ต้องวิ่งเข้าหาลูก B (vA มากกว่า vB)',nothree:'โหลดไลบรารี 3 มิติไม่สำเร็จ ส่วนการคำนวณยังใช้ได้ตามปกติ',
-  match:'✓ ตรงกับรายงาน',nomatch:'✗ ไม่ตรงกับรายงาน',report:'รายงาน',atimpact:'ขณะชน',fsOn:'เต็มจอ',speedL:'ความเร็ว',lookL:'หน้าตาวัตถุ',timeL:'เวลา',g1:'เลือกการทดลองทางซ้าย',g2:'ปรับค่าทางขวา (พิมพ์หรือเลื่อนแถบ)',g3:'กด ▶ เล่น แล้วดูผลด้านล่าง',gx:'เข้าใจแล้ว ✕',secCase:'กรณีศึกษาในรายงาน',secExp:'การทดลองเพิ่มเติม',x_cradle:'ลูกตุ้มนิวตัน',x_tennis:'ทดสอบการเด้งลูกเทนนิส',x_basketball:'หาค่า e ของลูกบาส',xt_cradle:'ลูกเหล็กชนกันเป็นทอด ๆ',xt_tennis:'ผ่านมาตรฐาน ITF ไหม?',xt_basketball:'ปล่อยแล้ววัดการเด้ง',adv:'ตัวเลือกขั้นสูง: เอียงการชนแบบ 3 มิติ',thL:'โหมดสว่าง',thD:'โหมดมืด',sumNo:'ลูกยังไม่ชนกัน ลองให้ลูก A วิ่งเร็วกว่าลูก B',sumE1:'ไม่เสียพลังงานเลย (ชนแบบยืดหยุ่นสมบูรณ์)',sumBig:'เสียพลังงานไปเยอะมาก',sk_tennis:'🎾 ลูกเทนนิส (ทดสอบการเด้ง)',sk_basketball:'🏀 ลูกบาส (ทดสอบการเด้ง)',tennis:'ลูกเทนนิส',basketball:'ลูกบาสเกตบอล',bh:'ความสูงที่ปล่อย (m)',be:'สัมประสิทธิ์การคืนสภาพ e',bnoteT:'มวล 57 g รัศมี 3.35 cm · ไม่คิดแรงต้านอากาศ · ตั้งความสูง 2.54 m เพื่อทดสอบแบบ ITF',bnoteB:'มวลประมาณ 0.62 kg รัศมี 12 cm · ไม่คิดแรงต้านอากาศ · ลองหาค่า e ของลูกบาสจริงที่บ้านด้วยสูตรด้านล่าง',bH0:'ปล่อยจาก',bH1:'เด้งครั้งแรก',bE:'e ที่วัดได้',bN:'จำนวนครั้งที่เด้ง',itfPass:'✓ ผ่านการทดสอบ ITF (ต้องเด้ง 135–147 cm)',itfFail:'✗ ไม่ผ่านการทดสอบ ITF (ต้องเด้ง 135–147 cm)',itfSet:'ตั้งความสูงที่ปล่อยเป็น 2.54 m เพื่อทดสอบแบบ ITF',wait:'รอดูการเด้งครั้งแรก…',bchart:'ความสูงของขอบล่างลูก ย้อนหลัง 8 วินาที · เส้นประ = ความสูงที่ปล่อย',height:'ความสูง (m)',try_tennis:'▶ ลองทดสอบลูกเทนนิส',try_basketball:'▶ ลองหาค่า e ของลูกบาส',sk_cradle:'⚪ ลูกตุ้มนิวตัน',cradle:'ลูกตุ้มนิวตัน',cn:'จำนวนลูก',ck:'จำนวนลูกที่ดึงขึ้น',ca:'มุมที่ดึง (°)',ce:'สัมประสิทธิ์การคืนสภาพ e',cnote:'ลูกเหล็กมวลเท่ากัน ลูกละ 0.2 kg เชือกยาว 4 m · ถ้า e = 1 ดึงกี่ลูก อีกฝั่งก็กระเด็นออกไปเท่านั้น · ลองลด e แล้วดูลูกค่อย ๆ แกว่งไปพร้อมกัน',cE:'พลังงานรวม',cRem:'พลังงานคงเหลือ',cHits:'จำนวนการชน',cP:'โมเมนตัมแนวนอน',cchart:'พลังงานรวม (เส้นส้ม) และพลังงานจลน์ (เส้นฟ้า) ย้อนหลัง 8 วินาที · ถ้า e = 1 พลังงานรวมจะเป็นเส้นตรง',tryc:'▶ ลองดูลูกตุ้มนิวตัน',energy:'พลังงาน (J)',sk_ball:'● ลูกบอล',sk_billiard:'🎱 ลูกบิลเลียด',sk_car:'🚗 รถยนต์ 2 คัน',sk_truck:'🚚 รถเล็ก vs รถบรรทุก',skinNote:'ทรงกลมโปร่ง = รูปทรงที่ใช้คำนวณจริง ส่วนรถเป็นแค่หน้าตา',fh:'เฮ้ย! คุณรู้ไหม?',fsub:'การชนอยู่รอบตัวเราเต็มไปหมด ลองอ่านแล้วกดปุ่มเพื่อดูในเว็บนี้ได้เลย',try:'▶ ลองดูกรณี',time:'เวลา (s)',dist:'ระยะห่าง (m)'},
+  match:'✓ ตรงกับรายงาน',nomatch:'✗ ไม่ตรงกับรายงาน',report:'รายงาน',atimpact:'ขณะชน',fsOn:'เต็มจอ',speedL:'ความเร็ว',lookL:'หน้าตาวัตถุ',timeL:'เวลา',g1:'เลือกการทดลองทางซ้าย',g2:'ปรับค่าทางขวา (พิมพ์หรือเลื่อนแถบ)',g3:'กด ▶ เล่น แล้วดูผลด้านล่าง',gx:'เข้าใจแล้ว ✕',secCase:'กรณีศึกษาในรายงาน',secExp:'การทดลองเพิ่มเติม',x_cradle:'ลูกตุ้มนิวตัน',x_tennis:'ทดสอบการเด้งลูกเทนนิส',x_basketball:'หาค่า e ของลูกบาส',xt_cradle:'ลูกเหล็กชนกันเป็นทอด ๆ',xt_tennis:'ผ่านมาตรฐาน ITF ไหม?',xt_basketball:'ปล่อยแล้ววัดการเด้ง',adv:'ตัวเลือกขั้นสูง: เอียงการชนแบบ 3 มิติ',thL:'โหมดสว่าง',thD:'โหมดมืด',sumNo:'ลูกยังไม่ชนกัน ลองให้ลูก A วิ่งเร็วกว่าลูก B',sumE1:'ไม่เสียพลังงานเลย (ชนแบบยืดหยุ่นสมบูรณ์)',sumBig:'เสียพลังงานไปเยอะมาก',sk_tennis:'🎾 ลูกเทนนิส (ทดสอบการเด้ง)',sk_basketball:'🏀 ลูกบาส (ทดสอบการเด้ง)',tennis:'ลูกเทนนิส',basketball:'ลูกบาสเกตบอล',bh:'ความสูงที่ปล่อย (m)',be:'สัมประสิทธิ์การคืนสภาพ e',bnoteT:'มวล 57 g รัศมี 3.35 cm · ไม่คิดแรงต้านอากาศ · ตั้งความสูง 2.54 m เพื่อทดสอบแบบ ITF',bnoteB:'มวลประมาณ 0.62 kg รัศมี 12 cm · ไม่คิดแรงต้านอากาศ · ลองหาค่า e ของลูกบาสจริงที่บ้านด้วยสูตรด้านล่าง',bH0:'ปล่อยจาก',bH1:'เด้งครั้งแรก',bE:'e ที่วัดได้',bN:'จำนวนครั้งที่เด้ง',itfPass:'✓ ผ่านการทดสอบ ITF (ต้องเด้ง 135–147 cm)',itfFail:'✗ ไม่ผ่านการทดสอบ ITF (ต้องเด้ง 135–147 cm)',itfSet:'ตั้งความสูงที่ปล่อยเป็น 2.54 m เพื่อทดสอบแบบ ITF',wait:'รอดูการเด้งครั้งแรก…',bchart:'ความสูงของขอบล่างลูก ย้อนหลัง 8 วินาที · เส้นประ = ความสูงที่ปล่อย',height:'ความสูง (m)',try_tennis:'▶ ลองทดสอบลูกเทนนิส',try_custom:'▶ ลองหาค่า e ด้วยตนเอง',sk_cradle:'⚪ ลูกตุ้มนิวตัน',cradle:'ลูกตุ้มนิวตัน',cn:'จำนวนลูก',ck:'จำนวนลูกที่ดึงขึ้น',ca:'มุมที่ดึง (°)',ce:'สัมประสิทธิ์การคืนสภาพ e',cnote:'ลูกเหล็กมวลเท่ากัน ลูกละ 0.2 kg เชือกยาว 4 m · ถ้า e = 1 ดึงกี่ลูก อีกฝั่งก็กระเด็นออกไปเท่านั้น · ลองลด e แล้วดูลูกค่อย ๆ แกว่งไปพร้อมกัน',cE:'พลังงานรวม',cRem:'พลังงานคงเหลือ',cHits:'จำนวนการชน',cP:'โมเมนตัมแนวนอน',cchart:'พลังงานรวม (เส้นส้ม) และพลังงานจลน์ (เส้นฟ้า) ย้อนหลัง 8 วินาที · ถ้า e = 1 พลังงานรวมจะเป็นเส้นตรง',tryc:'▶ ลองดูลูกตุ้มนิวตัน',energy:'พลังงาน (J)',sk_ball:'● ลูกบอล',sk_billiard:'🎱 ลูกบิลเลียด',sk_car:'🚗 รถยนต์ 2 คัน',sk_truck:'🚚 รถเล็ก vs รถบรรทุก',skinNote:'ทรงกลมโปร่ง = รูปทรงที่ใช้คำนวณจริง ส่วนรถเป็นแค่หน้าตา',fh:'เฮ้ย! คุณรู้ไหม?',fsub:'การชนอยู่รอบตัวเราเต็มไปหมด ลองอ่านแล้วกดปุ่มเพื่อดูในเว็บนี้ได้เลย',try:'▶ ลองดูกรณี',time:'เวลา (s)',dist:'ระยะห่าง (m)'},
  en:{title:'3D oblique impact of two spheres and the effect of the coefficient of restitution',ballA:'Ball A',mResize:'Drag this corner to resize the chart · double-click to reset',hint2:'Drag to move the view · scroll or pinch to zoom',dimTip:'Switch between 2D and 3D view',mOpen:'Show or hide the chart over the view',mClose:'Hide chart',mSel:'Choose chart',m1:'Energy lost vs e',m2:'Speed vs time',m3:'Distance vs time',mCr:'Energy vs time',mBo:'Height vs time',lblDrop:'Drop {h} cm',lblBounce:'1st bounce {h} cm',sumTpl:'Ball A: {a1} → {a2} m/s · Ball B: {b1} → {b2} m/s · kinetic energy lost <b>{loss}%</b>',sumBounce:'Dropped from {h0} cm, it bounced back <b>{h1} cm</b>, which is {pct}% of the start height',sumCradle:'Pulled back {k} ball(s) from {a}° · {n} collisions so far · energy left <b>{rem}%</b>',ballB:'Ball B',naxis:'n-axis',tplane:'Contact plane t',play:'▶ Play',pause:'⏸ Pause',replay:'↺ Replay',view:'Change camera angle (press again to cycle)',presets:'Case studies',
   hint:'Drag to turn the view · scroll or pinch to zoom',custom:'Using custom values',
   c1:'Case 1 · equal masses, full bounce',c2:'Case 2 · no bounce (e = 0)',c3:'Case 3 · small vs big, head-on',
@@ -465,7 +474,7 @@ const T0={
   snote:'With no external force, speeds are constant before and after, and jump at t = 0 (impact)',
   dnote:'Centre-to-centre distance falls to rA + rB = 2 m at impact, then grows as the balls separate',
   nocol:'No collision: ball A must move toward ball B (vA greater than vB)',nothree:'The 3D library could not load. The calculations still work.',
-  match:'✓ Matches the report',nomatch:'✗ Does not match the report',report:'Report',atimpact:'impact',fsOn:'Full screen',fsOff:'Exit full screen',speedL:'Speed',lookL:'Look',timeL:'Time',g1:'Pick an experiment on the left',g2:'Change values on the right (type or slide)',g3:'Press ▶ Play and read the results below',gx:'Got it ✕',secCase:'Case studies in the report',secExp:'More experiments',x_cradle:"Newton's cradle",x_tennis:'Tennis ball bounce test',x_basketball:'Find a basketball’s e',xt_cradle:'Steel balls passing a hit along',xt_tennis:'Does it pass the ITF test?',xt_basketball:'Drop it and measure the bounce',adv:'Advanced: tilt the impact in 3D',thL:'Light mode',thD:'Dark mode',sumNo:'The balls do not collide yet. Make ball A faster than ball B.',sumE1:'no energy lost at all (perfectly elastic)',sumBig:'a lot of energy was lost',sk_tennis:'🎾 Tennis ball (bounce test)',sk_basketball:'🏀 Basketball (bounce test)',tennis:'Tennis ball',basketball:'Basketball',bh:'Drop height (m)',be:'Coefficient of restitution e',bnoteT:'Mass 57 g, radius 3.35 cm · no air resistance · set the height to 2.54 m for the ITF test',bnoteB:'Mass about 0.62 kg, radius 12 cm · no air resistance · find the e of a real basketball at home with the formula below',bH0:'Dropped from',bH1:'First bounce',bE:'Measured e',bN:'Bounces',itfPass:'✓ Passes the ITF test (must bounce 135–147 cm)',itfFail:'✗ Fails the ITF test (must bounce 135–147 cm)',itfSet:'Set the drop height to 2.54 m for the ITF test',wait:'Waiting for the first bounce…',bchart:'Height of the bottom of the ball, last 8 seconds · dashed line = drop height',height:'height (m)',try_tennis:'▶ Try the tennis test',try_basketball:'▶ Find a basketball’s e',try_game:'▶ Play the pool game',try_gamecrash:'▶ Play the crash investigator',sk_cradle:"⚪ Newton's cradle",cradle:"Newton's cradle",cn:'Number of balls',ck:'Balls pulled back',ca:'Pull angle (°)',ce:'Coefficient of restitution e',cnote:'Equal steel balls, 0.2 kg each, 4 m strings · with e = 1, pull back k balls and k balls swing out the other side · lower e and watch them end up swinging together',cE:'Total energy',cRem:'Energy left',cHits:'Collisions',cP:'Horizontal momentum',cchart:'Total energy (orange) and kinetic energy (blue), last 8 seconds · with e = 1 the total stays flat',tryc:"▶ Try Newton's cradle",energy:'energy (J)',sk_ball:'● Glow balls',sk_billiard:'🎱 Billiard balls',sk_car:'🚗 Two cars',sk_truck:'🚚 Car vs truck',skinNote:'Wire sphere = the shape used in the maths; the vehicle is just the look',fh:'Hey! Did you know?',fsub:'Collisions are everywhere around us. Read one, then press the button to see it here.',try:'▶ Try case',time:'time (s)',dist:'distance (m)'}};
+  match:'✓ Matches the report',nomatch:'✗ Does not match the report',report:'Report',atimpact:'impact',fsOn:'Full screen',fsOff:'Exit full screen',speedL:'Speed',lookL:'Look',timeL:'Time',g1:'Pick an experiment on the left',g2:'Change values on the right (type or slide)',g3:'Press ▶ Play and read the results below',gx:'Got it ✕',secCase:'Case studies in the report',secExp:'More experiments',x_cradle:"Newton's cradle",x_tennis:'Tennis ball bounce test',x_basketball:'Find a basketball’s e',xt_cradle:'Steel balls passing a hit along',xt_tennis:'Does it pass the ITF test?',xt_basketball:'Drop it and measure the bounce',adv:'Advanced: tilt the impact in 3D',thL:'Light mode',thD:'Dark mode',sumNo:'The balls do not collide yet. Make ball A faster than ball B.',sumE1:'no energy lost at all (perfectly elastic)',sumBig:'a lot of energy was lost',sk_tennis:'🎾 Tennis ball (bounce test)',sk_basketball:'🏀 Basketball (bounce test)',tennis:'Tennis ball',basketball:'Basketball',bh:'Drop height (m)',be:'Coefficient of restitution e',bnoteT:'Mass 57 g, radius 3.35 cm · no air resistance · set the height to 2.54 m for the ITF test',bnoteB:'Mass about 0.62 kg, radius 12 cm · no air resistance · find the e of a real basketball at home with the formula below',bH0:'Dropped from',bH1:'First bounce',bE:'Measured e',bN:'Bounces',itfPass:'✓ Passes the ITF test (must bounce 135–147 cm)',itfFail:'✗ Fails the ITF test (must bounce 135–147 cm)',itfSet:'Set the drop height to 2.54 m for the ITF test',wait:'Waiting for the first bounce…',bchart:'Height of the bottom of the ball, last 8 seconds · dashed line = drop height',height:'height (m)',try_tennis:'▶ Try the tennis test',try_custom:'▶ Measure e yourself',try_game:'▶ Try the line-of-impact problem',try_gamecrash:'▶ Try the crash investigation',sk_cradle:"⚪ Newton's cradle",cradle:"Newton's cradle",cn:'Number of balls',ck:'Balls pulled back',ca:'Pull angle (°)',ce:'Coefficient of restitution e',cnote:'Equal steel balls, 0.2 kg each, 4 m strings · with e = 1, pull back k balls and k balls swing out the other side · lower e and watch them end up swinging together',cE:'Total energy',cRem:'Energy left',cHits:'Collisions',cP:'Horizontal momentum',cchart:'Total energy (orange) and kinetic energy (blue), last 8 seconds · with e = 1 the total stays flat',tryc:"▶ Try Newton's cradle",energy:'energy (J)',sk_ball:'● Glow balls',sk_billiard:'🎱 Billiard balls',sk_car:'🚗 Two cars',sk_truck:'🚚 Car vs truck',skinNote:'Wire sphere = the shape used in the maths; the vehicle is just the look',fh:'Hey! Did you know?',fsub:'Collisions are everywhere around us. Read one, then press the button to see it here.',try:'▶ Try case',time:'time (s)',dist:'distance (m)'}};
 
 const T=T0;Object.assign(T.th,{
  title:'โปรแกรมจำลองการชนแนวเฉียงของทรงกลม 3 มิติ และการวิเคราะห์สัมประสิทธิ์การคืนสภาพ',
@@ -499,7 +508,7 @@ const T=T0;Object.assign(T.th,{
  cE:'พลังงานรวม',cRem:'พลังงานคงเหลือ',cHits:'จำนวนครั้งที่ชน',cP:'โมเมนตัมแนวนอน',
  cchart:'พลังงานรวม (เส้นสีส้ม) และพลังงานจลน์ (เส้นสีฟ้า) ในช่วง 8 วินาทีล่าสุด · เมื่อ e = 1 พลังงานรวมจะคงที่',
  fh:'คุณรู้หรือไม่?',fsub:'การชนเกิดขึ้นรอบตัวเราในชีวิตประจำวัน อ่านตัวอย่างแล้วกดปุ่มเพื่อทดลองบนเว็บไซต์นี้',
- try:'▶ ทดลองกรณีที่',tryc:'▶ ทดลองลูกตุ้มนิวตัน',try_tennis:'▶ ทดลองการเด้งลูกเทนนิส',try_basketball:'▶ ทดลองหาค่า e ของลูกบาส',try_game:'▶ เล่นเกมบิลเลียด',try_gamecrash:'▶ เล่นเกมนักสืบอุบัติเหตุ',
+ try:'▶ ทดลองกรณีที่',tryc:'▶ ทดลองลูกตุ้มนิวตัน',try_tennis:'▶ ทดลองการเด้งลูกเทนนิส',try_custom:'▶ ทดลองหาค่า e ด้วยตนเอง',try_game:'▶ ทำโจทย์แนวการชน',try_gamecrash:'▶ ทำโจทย์นักสืบอุบัติเหตุ',
  skinNote:'ทรงกลมโปร่งคือรูปทรงที่ใช้ในการคำนวณ ส่วนรถยนต์เป็นเพียงภาพประกอบ',
  sk_ball:'● ลูกบอล',sk_billiard:'🎱 ลูกบิลเลียด',sk_car:'🚗 รถยนต์ 2 คัน',sk_truck:'🚚 รถยนต์กับรถบรรทุก',
  nSim:'จำลองการชน',nTh:'หลักการและสูตร',nFacts:'คุณรู้หรือไม่',nAbout:'เกี่ยวกับโครงงาน',
@@ -508,7 +517,7 @@ const T=T0;Object.assign(T.th,{
 });
 Object.assign(T.en,{nSim:'Simulator',nTh:'Theory',nFacts:'Did you know?',nAbout:'About',thH:'Principles and formulas',thSub:'These are the same formulas the simulator uses.',abH:'About this project',top:'↑ Back to top',speedL:'Playback speed',lookL:'Object style',fh:'Did you know?'});
 
-Object.assign(T.th,{range:'ช่วงค่าที่กรอกได้',vel:'อัตราเร็วก่อนชน v (m/s)',dir:'ทิศทางการเคลื่อนที่ α (องศา) · 0° = +x, 90° = +y',th_:'มุมเยื้องการชน ψ (องศา) · 0° = ชนตรงหน้า, ค่าบวก/ลบ = เยื้องไปซ้าย/ขวา',muL:'สัมประสิทธิ์แรงเสียดทานถนน μ (หลังชนรถไถลจนหยุด)',
+Object.assign(T.th,{cH1:'ผลของการเปลี่ยนตัวแปรทีละตัว',cBase:'ตั้งต้นจาก',cShow:'ค่าที่ต้องการดู',cVs:'เทียบกับ',cChN:'เส้นกราฟแสดงผลเมื่อตัวแปรที่เลือกเปลี่ยนไปอย่างต่อเนื่อง โดยค่าอื่นคงที่ · จุดและเส้นประคือค่าที่ตั้งไว้ในขณะนี้',cUse:'นำค่าชุดนี้กลับไปใช้ในแบบจำลอง',cUseN:'กด ↑ เพื่อนำค่าชุดนั้นกลับไปใช้ในแบบจำลอง · กด ✕ เพื่อลบแถวนั้นออก',range:'ช่วงค่าที่กรอกได้',vel:'อัตราเร็วก่อนชน v (m/s)',dir:'ทิศทางการเคลื่อนที่ α (องศา) · 0° = +x, 90° = +y',th_:'มุมเยื้องการชน ψ (องศา) · 0° = ชนตรงหน้า, ค่าบวก/ลบ = เยื้องไปซ้าย/ขวา',muL:'สัมประสิทธิ์แรงเสียดทานถนน μ (หลังชนรถไถลจนหยุด)',
  offset:'แนวการกระทบ (แกน n) ชี้ไปทาง θ = {th}° จากแกน +x · ระยะเยื้องศูนย์กลาง d = 2R sin|ψ| = {d} m (R = 1 m)',
  nmA_b:'ลูกขาว (A)',nmB_b:'ลูก 8 (B)',nmA_c:'รถ A',nmB_c:'รถ B',nmB_t:'รถบรรทุก B',
  nocol:'ไม่เกิดการชน เพราะความเร็วสัมพัทธ์เป็นศูนย์ (A และ B เคลื่อนที่ด้วยความเร็วและทิศเดียวกัน) ลองเปลี่ยนอัตราเร็วหรือทิศของวัตถุใดวัตถุหนึ่ง',nocolS:'ไม่เกิดการชนกับค่าที่ตั้งไว้ ดูคำแนะนำที่แผงด้านขวา',
@@ -519,15 +528,15 @@ Object.assign(T.th,{range:'ช่วงค่าที่กรอกได้',
  c3_metric:'เลือกค่าที่ต้องการเทียบ',c3_var:'ตัวแปร',c3_mod:'แก้ไขจากค่าในรายงานแล้ว',c3_reset:'↺ คืนค่าทั้ง 3 กรณี',nCmp:'เปรียบเทียบ 3 กรณี',c3_star:'★ การเปรียบเทียบ 3 รูปแบบ',c3_h0:'ชนแบบยืดหยุ่น ไม่ยืดหยุ่น และสวนทาง ต่างกันอย่างไร',c3_lead:'แก้ค่าได้ทุกช่องในตาราง กราฟและตารางสรุปจะเปลี่ยนตามทันที ค่าที่ปรับไว้ของแต่ละกรณีจะถูกจำไว้แยกกัน',c3_use:'เปิดในแบบจำลอง',c3_cur:'กำลังแสดงอยู่',c3_r1:'↺ คืนค่ากรณีนี้',c3_memo:'ค่าที่ปรับไว้จะถูกจำไว้แยกกันทุกกรณี สลับไปกรณีอื่นแล้วกลับมาค่าเดิมยังอยู่ · ปุ่มคืนค่าจะกลับไปใช้ค่าตามรายงาน',c3_edit:'แก้ไขค่าแล้ว',c3_sim:'ค่าที่ปรับในแบบจำลองด้านบนจะมาแสดงที่นี่ด้วย และปรับที่นี่ก็เปลี่ยนแบบจำลองเช่นกัน',
  c3_loss:'พลังงานจลน์ที่สูญเสีย',c3_J:'การดล J',c3_K1:'พลังงานจลน์ก่อนชน',c3_K2:'พลังงานจลน์หลังชน',
  c3_n3:'เส้นแต่ละเส้นคือหนึ่งกรณี จุดบนเส้นคือค่า e ที่ตั้งไว้ของกรณีนั้น · เมื่อเปลี่ยนมวลหรือความเร็วในตารางด้านบน กราฟทั้งหมดจะเปลี่ยนตามทันที',nMan:'คู่มือใช้งาน',mn_h:'คู่มือการใช้งาน',mn_sub:'อธิบายทุกส่วนของโปรแกรม ตั้งแต่การกำหนดค่าจนถึงการอ่านผลและการส่งออกข้อมูล',fb_h:'แผนภาพการดลและโมเมนตัม (Impulse–Momentum Diagram)',fb_n:'จากแผนภาพนี้ได้สมการ 2 ชุดคือ การอนุรักษ์โมเมนตัมตามแนว n และนิยามของสัมประสิทธิ์การคืนสภาพ e ซึ่งเป็นสมการที่โปรแกรมใช้คำนวณทั้งหมด',
- g_h:'เกมฝึกทักษะ',g_sub:'เกมนี้ใช้สมการการดลชุดเดียวกับหน้าจำลอง ลากจากลูกขาวไปด้านตรงข้ามกับทิศที่ต้องการยิง แล้วปล่อยเพื่อยิง',
- g_reset:'↺ เริ่มใหม่',g_e:'ค่าสัมประสิทธิ์การคืนสภาพ e',g_shots:'จำนวนครั้งที่ยิง',g_potted:'ลูกที่ลงหลุม',
- g_last:'การชนครั้งล่าสุด:',g_sep:'มุมแยกระหว่างลูก',g_loss:'พลังงานจลน์สูญเสีย',
- g_howto:'ลากเมาส์หรือนิ้วจากลูกขาวไปด้านหลัง ยิ่งลากไกลยิ่งแรง แล้วปล่อยเพื่อยิง',
- g_scratch:'ลูกขาวลงหลุม ลูกจะกลับไปตั้งต้นใหม่',g_win:'ยิงลงครบทุกลูกแล้ว',
- g_sub2:'เลือกเกมที่ต้องการแล้วกดเริ่มเล่น เกมจะแสดงเมื่อกดปุ่มเท่านั้น',g_start:'▶ เริ่มเล่น',g_close:'✕ ปิดเกม',
- g1_t:'เกมบิลเลียดฝึกการชน',g1_d:'ยิงลูกให้ลงหลุม ปรับค่า e แล้วดูมุมแยกและพลังงานที่สูญเสียของการชนแต่ละครั้ง',
+ g_h:'แบบฝึกคำนวณ',g_newq:'↺ โจทย์ใหม่',g_q:'ต้องเล็งลูกขาว C ไปในทิศใด (องศา วัดจากแกน +x ทวนเข็มนาฬิกา) จึงจะทำให้ลูก O ลงหลุมเป้าหมาย',g_score:'ตอบถูก',g_h1:'ข้อมูลโจทย์',g_h2:'คำถาม',g_shoot:'ยิงตามคำตอบ',g_sol:'ดูวิธีทำ',g_cue:'ตำแหน่งลูกขาว C',g_obj:'ตำแหน่งลูกเป้า O',g_pkL:'หลุมเป้าหมาย',g_pkN:'หลุมที่',g_RL:'รัศมีลูกทั้งสอง R',g_mL:'มวลเท่ากันทั้งสองลูก',g_eL:'สัมประสิทธิ์การคืนสภาพ e',g_right:'ลงหลุม คำตอบถูกต้อง',g_wrong:'ไม่ลงหลุม',g_ansis:'มุมที่ถูกต้องคือ',g_errd:'คลาดเคลื่อนจากมุมที่ถูกต้อง',g_s1:'หาจุดที่ลูกขาวต้องเข้ากระทบ แนวการชน (line of impact) ต้องชี้จากจุดศูนย์กลางลูกเป้าไปยังหลุม ดังนั้นจุดศูนย์กลางลูกขาวขณะกระทบ (ลูกผี G) อยู่ห่างจากลูกเป้าเป็นระยะ 2R ในทิศตรงข้ามกับหลุม',g_s2:'มุมเล็งคือทิศจากลูกขาวไปยังจุด G',g_s3:'มุมเยื้องการชน ψ คือมุมระหว่างแนวการเคลื่อนที่ของลูกขาวกับแนวการชน ยิ่งมุมมากองค์ประกอบความเร็วตามแนวการชนยิ่งน้อย การส่งพลังงานไปยังลูกเป้าจึงน้อยลง',g_s4:'เมื่อมวลเท่ากันและ e ใกล้ 1 ลูกทั้งสองจะแยกออกจากกันด้วยมุมใกล้ 90° ตามทฤษฎีการชนแนวเฉียง ลดค่า e แล้วสังเกตว่ามุมแยกลดลงและพลังงานสูญเสียเพิ่มขึ้น',g_meas:'ผลที่วัดได้จากการยิง:',g_howto:'กรอกมุมเล็งแล้วกดยิงตามคำตอบ ระบบจะจำลองการชนด้วยสมการชุดเดียวกับหน้าจำลอง',g_last:'การชนครั้งล่าสุด:',g_h_:'เกมฝึกทักษะ',
+ g_e:'ค่าสัมประสิทธิ์การคืนสภาพ e',
+ g_sep:'มุมแยกระหว่างลูก',g_loss:'พลังงานจลน์สูญเสีย',
+ 
+ g_scratch:'ลูกขาวตกหลุมด้วย',
+ g_sub2:'แบบฝึกสองชุดที่ใช้สมการชุดเดียวกับหน้าจำลอง คำนวณคำตอบก่อน แล้วกดตรวจเพื่อดูวิธีทำ แบบฝึกจะแสดงเมื่อกดปุ่มเท่านั้น',g_start:'▶ เริ่มทำโจทย์',g_close:'✕ ปิด',
+ g1_t:'โจทย์หาแนวการชน',g1_d:'คำนวณมุมเล็งจากตำแหน่งลูกและหลุมเป้าหมาย แล้วยิงตามคำตอบเพื่อตรวจสอบ',
  g2_t:'เกมนักสืบอุบัติเหตุ',g2_d:'อ่านหลักฐานจากรอยไถล แล้วคำนวณย้อนกลับหาความเร็วของรถก่อนชน',
- c_new:'↺ โจทย์ใหม่',c_h1:'หลักฐานที่พบ',c_h2:'คำถาม',c_q:'รถ A วิ่งด้วยความเร็วเท่าใดก่อนชน (ตอบเป็น m/s)',c_check:'ตรวจคำตอบ',c_sol:'ดูวิธีทำ',
+ c_lim:'ป้ายจำกัดความเร็วบริเวณที่เกิดเหตุ',c_verd:'สรุปสำนวน',c_over:'ความเร็วก่อนชนประมาณ {v} km/h สูงกว่าที่กฎหมายกำหนด จึงเป็นหลักฐานว่าขับเร็วเกินกำหนด',c_under:'ความเร็วก่อนชนประมาณ {v} km/h ไม่เกินที่กฎหมายกำหนด สาเหตุของอุบัติเหตุจึงไม่ใช่การขับเร็วเกินกำหนด',c_new:'↺ สำนวนคดีใหม่',c_h1:'หลักฐานที่พบ',c_h2:'คำถาม',c_q:'รถ A วิ่งด้วยความเร็วเท่าใดก่อนชน (ตอบเป็น m/s)',c_check:'ตรวจคำตอบ',c_sol:'ดูวิธีทำ',
  c_mA:'มวลรถ A',c_mB:'มวลรถ B',c_mu:'สัมประสิทธิ์แรงเสียดทานถนน μ',c_sA:'ระยะไถลของรถ A หลังชน',c_sB:'ระยะไถลของรถ B หลังชน',c_vB:'ความเร็วรถ B ก่อนชน (จอดอยู่)',
  c_fwd:'(ไปข้างหน้า)',c_back:'(กระดอนกลับ)',c_pt:'จุดชน',c_score:'ตอบถูก',
  c_right:'ถูกต้อง',c_wrong:'ยังไม่ถูก',c_ans:'คำตอบคือ',c_err:'คลาดเคลื่อน',
@@ -552,15 +561,15 @@ Object.assign(T.th,{range:'ช่วงค่าที่กรอกได้',
  dnote:'ระยะห่างระหว่างจุดศูนย์กลางลดลงจนเท่ากับ rA + rB = 2 m ขณะชน (ผิวสัมผัสกันพอดี) แล้วเพิ่มขึ้นเมื่อวัตถุแยกออกจากกัน · เลื่อนเมาส์บนกราฟเพื่ออ่านค่า',
  bchart:'แสดงความสูงของขอบล่างลูกในช่วง 8 วินาทีล่าสุด · เส้นประสีเทาคือความสูงที่ปล่อย h₀ · จุดสีส้มคือความสูงสูงสุดหลังการเด้งแต่ละครั้ง (h₁, h₂, …) · เมื่อลูกหยุดนิ่ง การจำลองจะหยุดเองและบอกเวลาที่หยุด',
  cchart:'เส้นสีส้มคือพลังงานรวม (พลังงานจลน์ + พลังงานศักย์) เส้นสีฟ้าคือพลังงานจลน์ · เมื่อ e = 1 พลังงานรวมคงที่ เมื่อ e < 1 พลังงานรวมลดลงทุกครั้งที่ชน',
- cVary:'ตัวแปรที่ต้องการเปลี่ยน',cKeep:'ค่าอื่นคงที่ตามที่ตั้งไว้ในแผงด้านขวา',cHit:'เกิดการชน',cNow:'ค่าปัจจุบัน',cSaved:'ผลการทดลองที่บันทึกไว้',cAdd:'＋ บันทึกผลปัจจุบัน',cClear:'ล้างตาราง',cDel:'ลบแถวนี้',cEmpty:'ยังไม่มีผลที่บันทึกไว้ ปรับค่าแล้วกด "บันทึกผลปัจจุบัน" เพื่อเปรียบเทียบหลายการทดลอง (สูงสุด 20 แถว)',
+ cVary:'ตัวแปรที่ต้องการเปลี่ยน',cKeep:'ตารางนี้ตอบคำถามว่า “ถ้าเปลี่ยนตัวแปรเพียงตัวเดียวจากค่าที่ตั้งไว้ ผลจะเป็นอย่างไร” ค่าตัวแปรอื่นคงที่ตามแผงด้านขวาทั้งหมด',cHit:'เกิดการชน',cNow:'ค่าปัจจุบัน',cSaved:'ผลการทดลองที่บันทึกไว้เอง',cAdd:'＋ บันทึกผลปัจจุบัน',cClear:'ล้างตาราง',cDel:'ลบแถวนี้',cEmpty:'ยังไม่มีผลที่บันทึกไว้ ปรับค่าแล้วกด "บันทึกผลปัจจุบัน" เพื่อเปรียบเทียบหลายการทดลอง (สูงสุด 20 แถว)',
  cv_aA:'ทิศทางการเคลื่อนที่ A, αA (°)',cv_aB:'ทิศทางการเคลื่อนที่ B, αB (°)',cv_mA:'มวล A, mA (kg)',cv_mB:'มวล B, mB (kg)',cv_vA:'อัตราเร็ว A, vA1 (m/s)',cv_vB:'อัตราเร็ว B, vB1 (m/s)',cv_e:'สัมประสิทธิ์การคืนสภาพ e',cv_th:'มุมเยื้องการชน ψ (°)',cv_e:'สัมประสิทธิ์การคืนสภาพ e',
  vSym:'สัญลักษณ์',vMean:'ความหมาย',vVal:'ค่าปัจจุบัน',vUnit:'หน่วย',vRange:'ขอบเขตค่า',vNote:'“คำนวณ” คือค่าที่โปรแกรมคำนวณจากค่าที่กำหนด · “ค่าคงที่” คือค่าที่กำหนดไว้ในแบบจำลองและเปลี่ยนไม่ได้',noUnit:'ไม่มีหน่วย',fixed:'ค่าคงที่',calc:'คำนวณ',times:'ครั้ง',balls:'ลูก',
  v_m:'มวลของวัตถุ A และ B',v_v1:'อัตราเร็วก่อนชนของ A และ B',v_a:'ทิศทางการเคลื่อนที่ก่อนชน วัดจากแกน +x ทวนเข็มนาฬิกา',v_th:'มุมเยื้องการชน: มุมระหว่างแนวการกระทบกับทิศความเร็วสัมพัทธ์ (vA1 − vB1)',v_ph:'มุมเอียงแนวการกระทบออกนอกระนาบ x–y (เฉพาะ 3 มิติ)',v_e:'สัมประสิทธิ์การคืนสภาพ',v_R:'รัศมีของทรงกลมแต่ละลูก',v_psi:'ทิศของแนวการกระทบ (แกน n จาก A ไป B) วัดจากแกน +x',v_d:'ระยะเยื้องศูนย์กลาง (d = 2R sin|ψ|)',v_n:'เวกเตอร์หน่วยของแนวการกระทบ (x, y, z)',v_a1nt:'ความเร็วของ A ตามแกน n และขนาดตามระนาบ t ก่อนชน',v_b1nt:'ความเร็วของ B ตามแกน n และขนาดตามระนาบ t ก่อนชน',v_rel:'ความเร็วที่เข้าหากันตามแนวการกระทบ (ต้องมากกว่า 0 จึงชน)',v_J:'การดลที่กระทำต่อกันขณะชน',v_v2:'อัตราเร็วหลังชนของ A และ B',v_v2n:'ความเร็วหลังชนตามแกน n',v_ke:'พลังงานจลน์รวมก่อนและหลังชน',v_dke:'พลังงานจลน์ที่สูญเสีย',v_t:'ช่วงเวลาที่จำลอง (t = 0 คือขณะชน)',v_mu:'สัมประสิทธิ์แรงเสียดทานระหว่างยางกับถนน',v_g:'ความเร่งเนื่องจากแรงโน้มถ่วง',v_ts:'เวลาที่รถ A และ B หยุดนิ่งหลังชน (t = v₂ ÷ μg)',v_ss:'ระยะไถลหลังชนของรถ A และ B (s = v₂² ÷ 2μg)',
  v_h0:'ความสูงที่ปล่อย (วัดจากขอบล่างลูก)',v_r:'รัศมีของลูก',v_mb:'มวลของลูก (โดยประมาณ)',v_vi:'อัตราเร็วขณะกระทบพื้นครั้งแรก (√2gh₀)',v_h1:'ความสูงที่เด้งได้ครั้งแรก',v_em:'ค่า e ที่วัดได้จาก √(h₁ ÷ h₀)',v_nb:'จำนวนครั้งที่เด้ง',v_tr:'เวลาที่ลูกหยุดนิ่ง',v_mc:'มวลของลูกเหล็กแต่ละลูก',v_L:'ความยาวเชือก',v_E0:'พลังงานรวมเริ่มต้น',
  bounceH:'การเด้งของลูกบอล',ballType:'ชนิดของลูกบอล',bt_tennis:'🎾 ลูกเทนนิส',bt_basketball:'🏀 ลูกบาสเกตบอล',bt_volleyball:'🏐 ลูกวอลเลย์บอล',bt_football:'⚽ ลูกฟุตบอล (เบอร์ 5)',
  bnote_tennis:'มวล 57 g รัศมี 3.35 cm · ไม่คิดแรงต้านอากาศ · ตั้งความสูง 2.54 m เพื่อทดสอบตามเกณฑ์ ITF',bnote_basketball:'มวลประมาณ 0.62 kg รัศมี 12 cm · ค่า e เริ่มต้น 0.83 เป็นค่าสมมติ · ไม่คิดแรงต้านอากาศ',bnote_volleyball:'มวลประมาณ 0.27 kg รัศมีประมาณ 10.5 cm · ค่า e เริ่มต้น 0.75 เป็นค่าสมมติ · ไม่คิดแรงต้านอากาศ',bnote_football:'ลูกเบอร์ 5 มวลประมาณ 0.43 kg รัศมีประมาณ 11 cm · ค่า e เริ่มต้น 0.75 เป็นค่าสมมติ · ไม่คิดแรงต้านอากาศ',
- x_bounce:'การเด้งของลูกบอล',xt_bounce:'เทนนิส · บาส · วอลเลย์ · ฟุตบอล · กำหนดเอง',bt_custom:'🟣 ลูกบอลกำหนดเอง (M)',bmL:'มวลของลูกบอล M (kg)',brL:'รัศมีของลูกบอล r (m)',bnote_custom:'กำหนดมวลและรัศมีได้เอง · เมื่อไม่คิดแรงต้านอากาศ มวลไม่ทำให้ความสูงที่เด้งหรือเวลาเปลี่ยน (ขึ้นกับ e และ h₀ เท่านั้น) แต่มวลมีผลต่อพลังงานและการดลที่พื้นกระทำต่อลูก',bU0:'พลังงานศักย์เริ่มต้น mgh₀',bdE:'พลังงานที่สูญเสียในการเด้งครั้งแรก',bJ0:'การดลจากพื้นครั้งแรก',sumMass:'มวล {m} kg: พลังงานเริ่มต้น {u} J · การดลจากพื้นครั้งแรก {j} N·s',restClock:'หยุดนิ่งที่ t = {t} s',sumRest:'ลูกหยุดนิ่งที่ t = {t} s หลังเด้ง {n} ครั้ง'});
-Object.assign(T.en,{range:'Allowed range',vel:'Speed before impact v (m/s)',dir:'Direction of motion α (degrees) · 0° = +x, 90° = +y',th_:'Impact offset angle ψ (degrees) · 0° = head-on, +/− = offset left/right',muL:'Road friction coefficient μ (cars skid to a stop after impact)',
+ x_bounce:'การเด้งของลูกบอล',xt_bounce:'ลูกเทนนิสตามเกณฑ์ ITF และลูกบอลที่กำหนดค่าเอง',bt_custom:'🟣 ลูกบอลกำหนดเอง (M)',bmL:'มวลของลูกบอล M (kg)',brL:'รัศมีของลูกบอล r (m)',bnote_custom:'กำหนดมวลและรัศมีได้เอง · เมื่อไม่คิดแรงต้านอากาศ มวลไม่ทำให้ความสูงที่เด้งหรือเวลาเปลี่ยน (ขึ้นกับ e และ h₀ เท่านั้น) แต่มวลมีผลต่อพลังงานและการดลที่พื้นกระทำต่อลูก',bU0:'พลังงานศักย์เริ่มต้น mgh₀',bdE:'พลังงานที่สูญเสียในการเด้งครั้งแรก',bJ0:'การดลจากพื้นครั้งแรก',sumMass:'มวล {m} kg: พลังงานเริ่มต้น {u} J · การดลจากพื้นครั้งแรก {j} N·s',restClock:'หยุดนิ่งที่ t = {t} s',sumRest:'ลูกหยุดนิ่งที่ t = {t} s หลังเด้ง {n} ครั้ง'});
+Object.assign(T.en,{cH1:'Effect of changing one variable at a time',cBase:'starting from',cShow:'Quantity to show',cVs:'vs',cChN:'The curve shows the result as the chosen variable varies continuously with everything else held fixed; the dot and dashed line mark the current setting.',cUse:'Load this run back into the simulator',cUseN:'Press ↑ to load that run back into the simulator, or ✕ to delete the row.',range:'Allowed range',vel:'Speed before impact v (m/s)',dir:'Direction of motion α (degrees) · 0° = +x, 90° = +y',th_:'Impact offset angle ψ (degrees) · 0° = head-on, +/− = offset left/right',muL:'Road friction coefficient μ (cars skid to a stop after impact)',
  offset:'Line of impact (n) points at θ = {th}° from +x · offset d = 2R sin|ψ| = {d} m (R = 1 m)',
  nmA_b:'Cue ball (A)',nmB_b:'8-ball (B)',nmA_c:'Car A',nmB_c:'Car B',nmB_t:'Truck B',
  nocol:'No collision: the relative velocity is zero (A and B move with the same speed and direction). Change one body’s speed or direction.',nocolS:'No collision with these values. See the note in the right panel.',
@@ -571,15 +580,15 @@ Object.assign(T.en,{range:'Allowed range',vel:'Speed before impact v (m/s)',dir:
  c3_metric:'Quantity to compare',c3_var:'Variable',c3_mod:'changed from the report values',c3_reset:'↺ Reset all three cases',nCmp:'Compare 3 cases',c3_star:'★ Comparing the three cases',c3_h0:'How the three collision cases differ',c3_lead:'Every cell is editable; the charts and the summary update at once, and each case keeps its own values',c3_use:'Open in the simulator',c3_cur:'now showing',c3_r1:'↺ Reset this case',c3_memo:'Each case keeps its own values. Switch to another case and come back — your values are still there. Reset puts the report values back.',c3_edit:'values changed',c3_sim:'Values you change in the simulator above appear here too, and changes here update the simulator.',
  c3_loss:'Kinetic energy lost',c3_J:'Impulse J',c3_K1:'KE before',c3_K2:'KE after',
  c3_n3:'Each line is one case; the dot marks that case’s own e. Change a mass or speed above and every chart updates at once.',nMan:'Manual',mn_h:'User manual',mn_sub:'Every part of the program, from setting values to reading results and exporting data',fb_h:'Impulse–Momentum Diagram',fb_n:'This diagram gives the two equations the program solves: conservation of momentum along n, and the definition of the coefficient of restitution e.',
- g_h:'Practice games',g_sub:'This game runs the same impulse equations as the simulator. Drag back from the cue ball and release to shoot.',
- g_reset:'↺ New game',g_e:'Coefficient of restitution e',g_shots:'Shots',g_potted:'Potted',
- g_last:'Last collision:',g_sep:'separation angle',g_loss:'kinetic energy lost',
- g_howto:'Drag back from the cue ball — the further you drag, the harder the shot — then release.',
- g_scratch:'Cue ball potted — it returns to its starting spot.',g_win:'All balls potted!',
- g_sub2:'Pick a game and press start — the games only appear once you press the button.',g_start:'▶ Start',g_close:'✕ Close',
- g1_t:'Pool collision game',g1_d:'Pot the balls, change e, and watch the separation angle and energy lost in each collision.',
+ g_h:'Practice problems',g_newq:'↺ New problem',g_q:'In which direction must the cue ball C be aimed (degrees from +x, counter-clockwise) to send ball O into the target pocket?',g_score:'Correct',g_h1:'Given',g_h2:'Question',g_shoot:'Shoot at this angle',g_sol:'Show working',g_cue:'Cue ball C at',g_obj:'Object ball O at',g_pkL:'Target pocket',g_pkN:'pocket',g_RL:'Radius of both balls R',g_mL:'both balls have equal mass',g_eL:'Coefficient of restitution e',g_right:'Potted — correct',g_wrong:'Missed',g_ansis:'the correct angle is',g_errd:'off the correct angle by',g_s1:'Find where the cue ball must strike. The line of impact has to point from the object ball to the pocket, so at contact the cue ball centre (ghost ball G) sits 2R from the object ball on the side away from the pocket.',g_s2:'The aim angle is the direction from the cue ball to G.',g_s3:'The offset angle ψ is between the cue ball’s path and the line of impact. The larger it is, the smaller the velocity component along n, so less energy reaches the object ball.',g_s4:'With equal masses and e near 1 the two balls separate by close to 90°, as oblique-impact theory predicts. Lower e and watch the separation angle shrink while the energy loss grows.',g_meas:'Measured from the shot:',g_howto:'Type the aim angle and press shoot — the collision runs on the same equations as the simulator.',g_last:'Last collision:',g_h_:'Practice games',
+ g_e:'Coefficient of restitution e',
+ g_sep:'separation angle',g_loss:'kinetic energy lost',
+ 
+ g_scratch:'the cue ball was potted too',
+ g_sub2:'Two exercises built on the same equations as the simulator: work out the answer, then check it and read the working. They appear only after you press the button.',g_start:'▶ Start',g_close:'✕ Close',
+ g1_t:'Line-of-impact problem',g1_d:'Work out the aim angle from the ball positions and the target pocket, then shoot to check it.',
  g2_t:'Crash investigator',g2_d:'Read the skid-mark evidence and work backwards to the speed before the crash.',
- c_new:'↺ New case',c_h1:'Evidence',c_h2:'Question',c_q:'How fast was car A travelling before the crash? (in m/s)',c_check:'Check answer',c_sol:'Show working',
+ c_lim:'Posted speed limit at the scene',c_verd:'Case conclusion',c_over:'The speed before impact was about {v} km/h, above the posted limit — evidence of speeding.',c_under:'The speed before impact was about {v} km/h, within the posted limit, so speeding was not the cause.',c_new:'↺ New case',c_h1:'Evidence',c_h2:'Question',c_q:'How fast was car A travelling before the crash? (in m/s)',c_check:'Check answer',c_sol:'Show working',
  c_mA:'Mass of car A',c_mB:'Mass of car B',c_mu:'Road friction coefficient μ',c_sA:'Skid distance of car A after impact',c_sB:'Skid distance of car B after impact',c_vB:'Speed of car B before impact (parked)',
  c_fwd:'(forward)',c_back:'(rebounded)',c_pt:'impact',c_score:'Correct',
  c_right:'Correct',c_wrong:'Not quite',c_ans:'the answer is',c_err:'error',
@@ -604,14 +613,14 @@ Object.assign(T.en,{range:'Allowed range',vel:'Speed before impact v (m/s)',dir:
  dnote:'The centre-to-centre distance falls to rA + rB = 2 m at impact (surfaces just touching) and grows as the bodies separate. Hover to read values.',
  bchart:'Height of the bottom of the ball over the last 8 seconds. The grey dashed line is the drop height h₀; orange dots are the peak after each bounce (h₁, h₂, …). When the ball comes to rest the simulation stops and shows the time.',
  cchart:'Orange is total energy (kinetic + potential), blue is kinetic energy. With e = 1 the total stays constant; with e < 1 it drops at every collision.',
- cVary:'Variable to change',cKeep:'Other values stay as set in the right panel',cHit:'Collides',cNow:'current',cSaved:'Saved runs',cAdd:'＋ Save current result',cClear:'Clear table',cDel:'Delete row',cEmpty:'No saved runs yet. Change values and press "Save current result" to compare runs (up to 20 rows).',
+ cVary:'Variable to change',cKeep:'This table answers one question: what happens if a single variable changes while every other value stays exactly as set in the right panel.',cHit:'Collides',cNow:'current',cSaved:'Saved runs',cAdd:'＋ Save current result',cClear:'Clear table',cDel:'Delete row',cEmpty:'No saved runs yet. Change values and press "Save current result" to compare runs (up to 20 rows).',
  cv_aA:'Direction A, αA (°)',cv_aB:'Direction B, αB (°)',cv_mA:'Mass A, mA (kg)',cv_mB:'Mass B, mB (kg)',cv_vA:'Speed A, vA1 (m/s)',cv_vB:'Speed B, vB1 (m/s)',cv_e:'Coefficient of restitution e',cv_th:'Impact offset ψ (°)',
  vSym:'Symbol',vMean:'Meaning',vVal:'Current value',vUnit:'Unit',vRange:'Limits',vNote:'“computed” values come from the inputs; “fixed” values are set by the model and cannot change.',noUnit:'no unit',fixed:'fixed',calc:'computed',times:'times',balls:'balls',
  v_m:'Masses of A and B',v_v1:'Speeds of A and B before impact',v_a:'Directions of motion before impact, from +x counter-clockwise',v_th:'Impact offset: angle between the line of impact and the relative velocity (vA1 − vB1)',v_ph:'Tilt of the line of impact out of the x–y plane (3D only)',v_e:'Coefficient of restitution',v_R:'Radius of each sphere',v_psi:'Direction of the line of impact (n, from A to B) from +x',v_d:'Offset (d = 2R sin ψ)',v_n:'Unit vector along the line of impact (x, y, z)',v_a1nt:'A’s velocity along n and size along t before impact',v_b1nt:'B’s velocity along n and size along t before impact',v_rel:'Approach speed along the line of impact (must be > 0 to collide)',v_J:'Impulse exchanged during impact',v_v2:'Speeds of A and B after impact',v_v2n:'Velocities along n after impact',v_ke:'Total kinetic energy before and after',v_dke:'Kinetic energy lost',v_t:'Simulated time range (t = 0 is the impact)',v_mu:'Tyre–road friction coefficient',v_g:'Acceleration due to gravity',v_ts:'Time for cars A and B to stop after impact (t = v₂ ÷ μg)',v_ss:'Skid distance after impact (s = v₂² ÷ 2μg)',
  v_h0:'Drop height (bottom of the ball)',v_r:'Ball radius',v_mb:'Ball mass (approximate)',v_vi:'Speed at the first impact (√2gh₀)',v_h1:'First bounce height',v_em:'Measured e from √(h₁ ÷ h₀)',v_nb:'Number of bounces',v_tr:'Time the ball comes to rest',v_mc:'Mass of each steel ball',v_L:'String length',v_E0:'Initial total energy',
  bounceH:'Ball bounce test',ballType:'Ball type',bt_tennis:'🎾 Tennis ball',bt_basketball:'🏀 Basketball',bt_volleyball:'🏐 Volleyball',bt_football:'⚽ Football (size 5)',
  bnote_tennis:'Mass 57 g, radius 3.35 cm · no air resistance · set 2.54 m for the ITF test',bnote_basketball:'Mass about 0.62 kg, radius 12 cm · default e = 0.83 is an assumed value · no air resistance',bnote_volleyball:'Mass about 0.27 kg, radius about 10.5 cm · default e = 0.75 is assumed · no air resistance',bnote_football:'Size 5, mass about 0.43 kg, radius about 11 cm · default e = 0.75 is assumed · no air resistance',
- x_bounce:'Ball bounce test',xt_bounce:'Tennis · basketball · volleyball · football · custom',bt_custom:'🟣 Custom ball (M)',bmL:'Ball mass M (kg)',brL:'Ball radius r (m)',bnote_custom:'Set your own mass and radius. Without air resistance, mass does not change the bounce height or timing (only e and h₀ do), but it does change the energy and the impulse from the floor.',bU0:'Initial potential energy mgh₀',bdE:'Energy lost in the first bounce',bJ0:'Impulse from the floor (1st bounce)',sumMass:'mass {m} kg: initial energy {u} J · first-bounce impulse {j} N·s',restClock:'At rest at t = {t} s',sumRest:'the ball came to rest at t = {t} s after {n} bounces'});
+ x_bounce:'Ball bounce test',xt_bounce:'Tennis ball against the ITF test, plus a ball you define',bt_custom:'🟣 Custom ball (M)',bmL:'Ball mass M (kg)',brL:'Ball radius r (m)',bnote_custom:'Set your own mass and radius. Without air resistance, mass does not change the bounce height or timing (only e and h₀ do), but it does change the energy and the impulse from the floor.',bU0:'Initial potential energy mgh₀',bdE:'Energy lost in the first bounce',bJ0:'Impulse from the floor (1st bounce)',sumMass:'mass {m} kg: initial energy {u} J · first-bounce impulse {j} N·s',restClock:'At rest at t = {t} s',sumRest:'the ball came to rest at t = {t} s after {n} bounces'});
 let L='th';const t=k=>T[L][k]??k;
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -636,7 +645,7 @@ const wMod=i=>C3F.some(([k])=>W[i][k]!==P[i].v[k]);
 const wAnyMod=()=>W.some((v,i)=>wMod(i));
 wLoad();
 let S=W[0],preset=0,tab=0,skin='ball',dim=3;
-const BALLS=['tennis','basketball','volleyball','football','custom'];let lastBall='tennis';
+const BALLS=['tennis','custom'];let lastBall='tennis';
 const MODE=k=>k==='cradle'?'cradle':BALLS.includes(k)?'bounce':'two';
 const isVeh=()=>skin==='car'||skin==='truck';
 const nameA=()=>t(skin==='billiard'?'nmA_b':isVeh()?'nmA_c':'ballA'),nameB=()=>t(skin==='billiard'?'nmB_b':skin==='truck'?'nmB_t':isVeh()?'nmB_c':'ballB');
@@ -771,7 +780,8 @@ function cRender(){
    <li>${t('c_mu')} <b>${CR2.mu.toFixed(2)}</b></li>
    <li>${t('c_sA')} <b>${f(Math.abs(CR2.sA))} m</b> ${CR2.sA<0?t('c_back'):t('c_fwd')}</li>
    <li>${t('c_sB')} <b>${f(CR2.sB)} m</b> ${t('c_fwd')}</li>
-   <li>${t('c_vB')} <b>0 m/s</b></li></ul>`;
+   <li>${t('c_vB')} <b>0 m/s</b></li>
+   <li>${t('c_lim')} <b>50 km/h</b></li></ul>`;
   $('cScore').innerHTML=`${t('c_score')} <b>${CR2.ok}/${CR2.tot}</b>`;
   $('cSol').innerHTML=CR2.shown?cSolution():'';
   cDraw();
@@ -783,7 +793,8 @@ function cSolution(){
    <li>${t('c_s1')}<br><code>|v₂A| = √(2μg·sA) = √(2 × ${CR2.mu} × 9.81 × ${f(Math.abs(CR2.sA))}) = ${f(Math.abs(CR2.v2A))} m/s</code></li>
    <li>${t('c_s2')}<br><code>v₂B = √(2μg·sB) = √(2 × ${CR2.mu} × 9.81 × ${f(CR2.sB)}) = ${f(CR2.v2B)} m/s</code></li>
    <li>${t('c_s3')}<br><code>mA·v₁A = mA·v₂A + mB·v₂B</code><br><code>v₁A = ${f(CR2.v2A)} + (${CR2.mB}/${CR2.mA}) × ${f(CR2.v2B)} = <b>${f(CR2.v1)} m/s</b> ≈ ${f(CR2.v1*3.6)} km/h</code></li>
-   </ol><p class="note">${t('c_s4').replace('{a}',f(a))}</p>`;
+   </ol><p class="note">${t('c_s4').replace('{a}',f(a))}</p>
+   <p class="cverd ${CR2.v1*3.6>50?'over':'under'}"><b>${t('c_verd')}</b> ${t(CR2.v1*3.6>50?'c_over':'c_under').replace('{v}',f(CR2.v1*3.6))}</p>`;
 }
 function cCheck(){
   const el=$('cAns'),v=parseFloat(el.value);
@@ -837,21 +848,67 @@ function cInit(){
   cNew();
 }
 
-/* ---------- mini game: pool, same impulse equations ---------- */
-const G={W:200,H:100,R:4.4,PR:7.6,fr:46,we:.86,be:.96,balls:[],aim:null,shots:0,potted:0,last:null,on:false,msg:'',ctx:null,cv:null};
+/* ---------- lab game: line of impact (same impulse equations) ---------- */
+const G={W:200,H:100,R:4.4,PR:7.6,fr:46,we:.86,be:.96,balls:[],on:false,ctx:null,cv:null,
+  pk:0,ghost:null,theta:0,cut:0,ans:null,shot:false,moved:false,ok:0,tot:0,shown:false,res:null,last:null,msg:''};
 const GPK=[[3,3],[100,1.5],[197,3],[3,97],[100,98.5],[197,97]];
-const gCols=['#d4a017','#1f4fb8','#b3261e','#17a34a','#1f1f22'];
-function gReset(){
-  G.balls=[{x:45,y:50,vx:0,vy:0,c:'#f6f3e8',cue:true,in:false}];
-  const d=G.R*2+.3,bx=135,by=50;
-  const pos=[[0,0],[d*.87,-d/2],[d*.87,d/2],[d*1.74,-d],[d*1.74,d]];
-  pos.forEach((q,i)=>G.balls.push({x:bx+q[0],y:by+q[1],vx:0,vy:0,c:gCols[i],in:false}));
-  G.shots=0;G.potted=0;G.last=null;G.msg='';G.aim=null;gPanel();
+const gRnd=(a,b)=>a+Math.random()*(b-a);
+const gSegD=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;
+  let u=L>0?((px-x1)*dx+(py-y1)*dy)/L:0;u=Math.max(0,Math.min(1,u));
+  return Math.hypot(px-(x1+u*dx),py-(y1+u*dy))};
+function gNew(){
+  for(let i=0;i<600;i++){
+    const C={x:gRnd(18,G.W-18),y:gRnd(14,G.H-14)},O={x:gRnd(18,G.W-18),y:gRnd(14,G.H-14)};
+    const k=Math.floor(Math.random()*GPK.length),pk=GPK[k];
+    if(Math.hypot(O.x-C.x,O.y-C.y)<34)continue;
+    const dp=Math.hypot(pk[0]-O.x,pk[1]-O.y);if(dp<34||dp>150)continue;
+    const ux=(pk[0]-O.x)/dp,uy=(pk[1]-O.y)/dp;
+    const gh={x:O.x-2*G.R*ux,y:O.y-2*G.R*uy};
+    if(gh.x<G.R+3||gh.x>G.W-G.R-3||gh.y<G.R+3||gh.y>G.H-G.R-3)continue;
+    const dg=Math.hypot(gh.x-C.x,gh.y-C.y);if(dg<28)continue;
+    const cut=Math.acos(Math.max(-1,Math.min(1,((gh.x-C.x)*ux+(gh.y-C.y)*uy)/dg)))*180/Math.PI;
+    if(cut>45)continue;
+    if(gSegD(O.x,O.y,C.x,C.y,gh.x,gh.y)<2*G.R*.99)continue;
+    let clear=true;
+    for(const q of GPK)if(q!==pk&&gSegD(q[0],q[1],C.x,C.y,gh.x,gh.y)<G.PR+G.R){clear=false;break}
+    if(!clear)continue;
+    G.balls=[{x:C.x,y:C.y,vx:0,vy:0,c:'#f6f3e8',cue:true,in:false},
+             {x:O.x,y:O.y,vx:0,vy:0,c:'#d4a017',in:false}];
+    G.pk=k;G.ghost=gh;G.cut=cut;G.dg=dg;G.dp=dp;
+    G.theta=((Math.atan2(-(gh.y-C.y),gh.x-C.x)*180/Math.PI)+360)%360;
+    G.ans=null;G.shot=false;G.shown=false;G.res=null;G.last=null;G.msg='';
+    const el=$('gAns');if(el){el.value='';el.classList.remove('bad','good')}
+    const m=$('gMsg');if(m)m.innerHTML='';
+    gPanel();gDraw();return;
+  }
+}
+function gShoot(){
+  const el=$('gAns'),v=parseFloat(el.value);
+  if(!isFinite(v)||!gStill()||G.shot){if(!isFinite(v))el.classList.add('bad');return}
+  el.classList.remove('bad','good');
+  G.ans=((v%360)+360)%360;
+  const a=G.ans*Math.PI/180,c=G.balls[0];
+  /* shoot hard enough that a correct line always reaches the pocket */
+  const need=Math.sqrt(2*G.fr*G.dp*1.45),cs=Math.max(.2,Math.cos(G.cut*Math.PI/180));
+  const SP=Math.min(420,Math.max(150,Math.sqrt(Math.pow(need/(cs*(1+G.be)/2),2)+2*G.fr*G.dg)));
+  c.vx=Math.cos(a)*SP;c.vy=-Math.sin(a)*SP;
+  G.shot=true;G.moved=true;G.msg='';sfx('click',.7);
+}
+function gJudge(){
+  const potted=G.balls[1].in,scr=G.balls[0].scr;
+  G.tot++;if(potted)G.ok++;
+  let d=Math.abs(G.ans-G.theta)%360;if(d>180)d=360-d;
+  G.res={potted,scr,err:d};G.shown=true;
+  const el=$('gAns');if(el){el.classList.toggle('good',potted);el.classList.toggle('bad',!potted)}
+  const m=$('gMsg');
+  if(m)m.innerHTML=potted?`<span class="ok">✓ ${t('g_right')}</span> ${t('g_errd')} ${fmt(d)}°`
+    :`<span class="no">✗ ${t('g_wrong')}</span> ${t('g_ansis')} <b>${fmt(G.theta)}°</b> · ${t('g_errd')} ${fmt(d)}°${scr?' · '+t('g_scratch'):''}`;
+  sfx(potted?'tick':'thud',.6);
 }
 const gStill=()=>G.balls.every(b=>b.in||Math.hypot(b.vx,b.vy)<.6);
 function gTick(dt){
   if(!G.on)return;
-  if(gStill()){if(!G.moved)return;G.moved=false;gDraw();gPanel();return}
+  if(gStill()){if(!G.moved)return;G.moved=false;if(G.shot){G.shot=false;gJudge()}gDraw();gPanel();return}
   G.moved=true;
   const n=Math.max(1,Math.ceil(dt*240)),h=Math.min(dt,.05)/n;
   for(let s=0;s<n;s++){
@@ -877,13 +934,12 @@ function gTick(dt){
       const sa=Math.hypot(a.vx,a.vy),sb=Math.hypot(b.vx,b.vy);
       let ang=null;
       if(sa>1&&sb>1)ang=Math.acos(Math.max(-1,Math.min(1,(a.vx*b.vx+a.vy*b.vy)/(sa*sb))))*180/Math.PI;
-      G.last={ang,loss:k1>0?(k1-k2)/k1*100:0};
+      G.last={ang,loss:k1>0?(k1-k2)/k1*100:0,nAng:((Math.atan2(-ny,nx)*180/Math.PI)+360)%360};
     }
     for(const b of G.balls){
       if(b.in)continue;
       for(const [px,py] of GPK)if(Math.hypot(b.x-px,b.y-py)<G.PR){
-        if(b.cue){b.x=45;b.y=50;b.vx=b.vy=0;G.msg=t('g_scratch')}
-        else{b.in=true;G.potted++;G.msg=G.potted>=5?t('g_win'):''}
+        if(b.cue){b.vx=b.vy=0;b.scr=true;b.x=G.R+6;b.y=G.H/2}else b.in=true;
         break;
       }
     }
@@ -891,50 +947,77 @@ function gTick(dt){
   gDraw();gPanel();
 }
 function gDraw(){
-  const cv=G.cv,cx=G.ctx;if(!cv||!cx)return;
+  const cv=G.cv,cx=G.ctx;if(!cv||!cx||!G.balls.length)return;
   const w=cv.clientWidth,h=w*G.H/G.W,dpr=Math.min(devicePixelRatio||1,2);
   if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px'}
   const k=cv.width/G.W;cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,G.W,G.H);
   cx.fillStyle='#17703f';cx.fillRect(0,0,G.W,G.H);
   cx.strokeStyle='#0d4e2b';cx.lineWidth=3;cx.strokeRect(1.5,1.5,G.W-3,G.H-3);
-  cx.fillStyle='#07140d';for(const [px,py] of GPK){cx.beginPath();cx.arc(px,py,G.PR,0,7);cx.fill()}
+  GPK.forEach(([px,py],i)=>{
+    cx.beginPath();cx.arc(px,py,G.PR,0,7);cx.fillStyle='#07140d';cx.fill();
+    if(i===G.pk){cx.strokeStyle='#f5a524';cx.lineWidth=1.6;cx.beginPath();cx.arc(px,py,G.PR+1.6,0,7);cx.stroke()}
+    cx.fillStyle=i===G.pk?'#f5a524':'rgba(255,255,255,.55)';cx.font='bold 6px sans-serif';cx.textAlign='center';
+    cx.fillText(String(i+1),px,py<G.H/2?py+G.PR+6:py-G.PR-3);});
+  const C=G.balls[0],O=G.balls[1];
+  /* aim line from the typed angle */
+  const el=$('gAns'),tv=el?parseFloat(el.value):NaN;
+  if(isFinite(tv)&&!G.shot){const a=tv*Math.PI/180;
+    cx.setLineDash([3,2.5]);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=.8;
+    cx.beginPath();cx.moveTo(C.x,C.y);cx.lineTo(C.x+Math.cos(a)*220,C.y-Math.sin(a)*220);cx.stroke();cx.setLineDash([])}
+  if(G.shown&&G.ghost){
+    cx.setLineDash([2,2]);cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=.7;
+    cx.beginPath();cx.arc(G.ghost.x,G.ghost.y,G.R,0,7);cx.stroke();
+    cx.beginPath();cx.moveTo(O.in?G.ghost.x:O.x,O.in?G.ghost.y:O.y);
+    const pk=GPK[G.pk];cx.strokeStyle='#f5a524';cx.lineWidth=.9;cx.moveTo(G.ghost.x,G.ghost.y);cx.lineTo(pk[0],pk[1]);cx.stroke();cx.setLineDash([]);
+    cx.fillStyle='rgba(255,255,255,.9)';cx.font='bold 6px sans-serif';cx.textAlign='center';cx.fillText('G',G.ghost.x,G.ghost.y-G.R-2)}
   for(const b of G.balls){
     if(b.in)continue;
     cx.beginPath();cx.arc(b.x,b.y+.8,G.R,0,7);cx.fillStyle='rgba(0,0,0,.28)';cx.fill();
     cx.beginPath();cx.arc(b.x,b.y,G.R,0,7);cx.fillStyle=b.c;cx.fill();
     cx.beginPath();cx.arc(b.x-G.R*.3,b.y-G.R*.35,G.R*.3,0,7);cx.fillStyle='rgba(255,255,255,.45)';cx.fill();
-  }
-  if(G.aim){
-    const c=G.balls[0],dx=c.x-G.aim.x,dy=c.y-G.aim.y,d=Math.hypot(dx,dy);
-    if(d>.5){
-      const ux=dx/d,uy=dy/d,p=Math.min(d,55)/55;
-      cx.setLineDash([3,2.5]);cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=.8;
-      cx.beginPath();cx.moveTo(c.x,c.y);cx.lineTo(c.x+ux*70,c.y+uy*70);cx.stroke();cx.setLineDash([]);
-      cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(c.x-ux*4-14,c.y-uy*4-2.2,28,4.4);
-      cx.fillStyle='#f5a524';cx.fillRect(c.x-ux*4-14,c.y-uy*4-2.2,28*p,4.4);
-    }
+    cx.fillStyle='#07140d';cx.font='bold 6px sans-serif';cx.textAlign='center';cx.fillText(b.cue?'C':'O',b.x,b.y+2.2);
   }
 }
+function gGiven(){
+  const el=$('gGiven');if(!el||!G.balls.length)return;
+  const C=G.balls[0],O=G.balls[1],pk=GPK[G.pk];
+  el.innerHTML=`<ul class="cgiv">
+   <li>${t('g_cue')} <b>(${fmt(C.x)}, ${fmt(G.H-C.y)}) cm</b></li>
+   <li>${t('g_obj')} <b>(${fmt(O.x)}, ${fmt(G.H-O.y)}) cm</b></li>
+   <li>${t('g_pkL')} <b>${t('g_pkN')} ${G.pk+1} (${fmt(pk[0])}, ${fmt(G.H-pk[1])}) cm</b></li>
+   <li>${t('g_RL')} <b>${G.R.toFixed(1)} cm</b> · ${t('g_mL')}</li>
+   <li>${t('g_eL')} <b>${G.be.toFixed(2)}</b></li></ul>`;
+}
+function gSolution(){
+  if(!G.shown||!G.ghost)return '';
+  const C=G.balls[0],O=G.balls[1],pk=GPK[G.pk],gh=G.ghost;
+  const dp=Math.hypot(pk[0]-O.x,pk[1]-O.y),ux=(pk[0]-O.x)/dp,uy=-(pk[1]-O.y)/dp;
+  const f=x=>fmt(x);
+  return `<ol class="csol">
+   <li>${t('g_s1')}<br><code>û = (${f(ux)}, ${f(uy)}) · G = O − 2R·û = (${f(gh.x)}, ${f(G.H-gh.y)}) cm</code></li>
+   <li>${t('g_s2')}<br><code>θ = atan2(${f(G.H-gh.y)} − ${f(G.H-C.y)}, ${f(gh.x)} − ${f(C.x)}) = <b>${f(G.theta)}°</b></code></li>
+   <li>${t('g_s3')}<br><code>ψ = ${f(G.cut)}° → v<sub>n</sub> = v cos ψ = ${f(Math.cos(G.cut*Math.PI/180))} v</code></li>
+   <li>${t('g_s4')}</li></ol>
+   `;
+}
 function gPanel(){
-  const el=$('gStat');if(!el)return;
-  const L1=`${t('g_shots')} <b>${G.shots}</b> · ${t('g_potted')} <b>${G.potted}/5</b>`;
-  const L2=G.last?`${t('g_last')} ${t('g_sep')} <b>${G.last.ang==null?'–':fmt(G.last.ang)+'°'}</b> · ${t('g_loss')} <b>${fmt(G.last.loss)}%</b>`:t('g_howto');
-  el.innerHTML=`<div>${L1}</div><div class="gl2">${L2}</div>${G.msg?`<div class="gmsg">${G.msg}</div>`:''}`;
+  const sc=$('gScore');if(sc)sc.innerHTML=`${t('g_score')} <b>${G.ok}/${G.tot}</b>`;
+  gGiven();
+  const so=$('gSol');if(so)so.innerHTML=gSolution();
+  const el=$('gStat');
+  if(el)el.innerHTML=`<div class="gl2">${G.last?`${t('g_last')} ${t('g_sep')} <b>${G.last.ang==null?'–':fmt(G.last.ang)+'°'}</b> · ${t('g_loss')} <b>${fmt(G.last.loss)}%</b>`:t('g_howto')}</div>`;
 }
 function gInit(){
   if(G.on)return;const cv=$('gcv');if(!cv)return;
-  G.cv=cv;G.ctx=cv.getContext('2d');G.on=true;gReset();
-  const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*G.W,y:(e.clientY-r.top)/r.width*G.W}};
-  cv.addEventListener('pointerdown',e=>{if(!gStill())return;e.preventDefault();cv.setPointerCapture(e.pointerId);G.aim=pt(e);gDraw()});
-  cv.addEventListener('pointermove',e=>{if(!G.aim)return;G.aim=pt(e);gDraw()});
-  cv.addEventListener('pointerup',e=>{
-    if(!G.aim)return;const c=G.balls[0],dx=c.x-G.aim.x,dy=c.y-G.aim.y,d=Math.hypot(dx,dy);G.aim=null;
-    if(d>2){const p=Math.min(d,55)/55*165;c.vx=dx/d*p;c.vy=dy/d*p;G.shots++;G.msg='';sfx('click',Math.min(1,p/165))}
-    gDraw();gPanel();
-  });
+  G.cv=cv;G.ctx=cv.getContext('2d');G.on=true;
   new ResizeObserver(gDraw).observe(cv);
-  $('gnew').addEventListener('click',()=>{gReset();gDraw()});
-  $('gE').addEventListener('input',e=>{G.be=+e.target.value;$('gEv').textContent=G.be.toFixed(2)});
+  $('gnew').addEventListener('click',gNew);
+  $('gShootB').addEventListener('click',gShoot);
+  $('gSolB').addEventListener('click',()=>{G.shown=true;gPanel();gDraw()});
+  $('gAns').addEventListener('input',gDraw);
+  $('gAns').addEventListener('keydown',e=>{if(e.key==='Enter')gShoot()});
+  $('gE').addEventListener('input',e=>{G.be=+e.target.value;$('gEv').textContent=G.be.toFixed(2);gGiven()});
+  gNew();
 }
 
 /* ---------- conservation check + export ---------- */
@@ -990,21 +1073,49 @@ function doCSV(btn){
   catch(e){flash(btn,'✗ '+t('ex_fail'))}
 }
 /* ---------- comparison table ---------- */
-let cmpVar='mB';
+let cmpVar='e';
 const CMPV={mA:[1,2,3,4,5,6],mB:[1,2,3,4,5,6],vA:[2,4,6,8,10],vB:[0,2,4,6,8],e:[0,.2,.4,.6,.8,1],th:[-60,-30,0,15,30,45,60,75]};
 const loadRuns=()=>{try{return JSON.parse(store.get('cl-runs')||'[]')}catch(e){return[]}};
 function runRow(o,r){return [o.mA,o.mB,`${fmt(o.vA)} (${o.aA}°)`,`${fmt(o.vB)} (${o.aB}°)`,o.th+'°',fmt(o.e),r.hit?fmt(r.A2.sp):'–',r.hit?fmt(r.B2.sp):'–',r.hit?fmt(r.loss):'–',fmt(r.j)]}
+const CMPO={loss:[()=>t('c3_loss'),'%',r=>r.hit?r.loss:0],vA2:[()=>'|vA2|','m/s',r=>r.hit?r.A2.sp:0],
+  vB2:[()=>'|vB2|','m/s',r=>r.hit?r.B2.sp:0],J:[()=>t('c3_J'),'N·s',r=>r.j]};
+let cmpOut='loss';
+const CMPR={mA:[.5,8],mB:[.5,8],vA:[0,12],vB:[0,12],e:[0,1],th:[-85,85]};
+function cmpRange(k){const [lo,hi]=CMPR[k],c=+S[k],[L,H]=LIM[k]||[-1e9,1e9];
+  return [Math.max(L,Math.min(lo,c)),Math.min(H,Math.max(hi,c*1.3))]}
 function renderCompare(){
   const vals=[...new Set([...CMPV[cmpVar],+S[cmpVar]])].sort((a,b)=>a-b);
-  const head=`<tr><th>${t('cv_'+cmpVar)}</th><th>|vA2| (m/s)</th><th>|vB2| (m/s)</th><th>ΔKE (%)</th><th>J (N·s)</th><th>${t('cHit')}</th></tr>`;
-  const rows=vals.map(v=>{const r=solve({...S,[cmpVar]:v}),cur=Math.abs(v-S[cmpVar])<1e-9;return `<tr class="${cur?'cur':''}"><td>${fmt(v)}${cur?' ◀ '+t('cNow'):''}</td><td>${r.hit?fmt(r.A2.sp):'–'}</td><td>${r.hit?fmt(r.B2.sp):'–'}</td><td>${r.hit?fmt(r.loss):'–'}</td><td>${fmt(r.j)}</td><td>${r.hit?'✓':'✗'}</td></tr>`}).join('');
+  const [on,ou,of_]=CMPO[cmpOut],onm=on();
+  const cur=solve(S),cv=of_(cur);
+  const head=`<tr><th>${t('cv_'+cmpVar)}</th><th>|vA2| (m/s)</th><th>|vB2| (m/s)</th><th>ΔKE (%)</th><th>J (N·s)</th><th>Δ ${onm}</th><th>${t('cHit')}</th></tr>`;
+  const rows=vals.map(v=>{const r=solve({...S,[cmpVar]:v}),is=Math.abs(v-S[cmpVar])<1e-9,d=of_(r)-cv;
+    return `<tr class="${is?'cur':''}"><td>${fmt(v)}${is?' ◀ '+t('cNow'):''}</td><td>${r.hit?fmt(r.A2.sp):'–'}</td><td>${r.hit?fmt(r.B2.sp):'–'}</td><td>${r.hit?fmt(r.loss):'–'}</td><td>${fmt(r.j)}</td><td>${is?'—':(Math.abs(d)<.005?'0.00':(d>0?'+':'')+fmt(d))}</td><td>${r.hit?'✓':'✗'}</td></tr>`}).join('');
   const runs=loadRuns();
-  const rh=`<tr><th>#</th><th>mA (kg)</th><th>mB (kg)</th><th>vA1 (m/s, α)</th><th>vB1 (m/s, α)</th><th>θ</th><th>e</th><th>|vA2|</th><th>|vB2|</th><th>ΔKE %</th><th>J</th><th></th></tr>`;
-  const rr=runs.map((o,i)=>{const r=solve(o);return `<tr><td>${i+1}</td>${runRow(o,r).map(c=>`<td>${c}</td>`).join('')}<td><button class="mini-b" data-act="del" data-i="${i}" aria-label="${t('cDel')}">✕</button></td></tr>`}).join('');
-  $('pane').innerHTML=exportBar()+`<div class="cmpbar"><label for="cmpVar">${t('cVary')}</label><select id="cmpVar">${Object.keys(CMPV).map(k=>`<option value="${k}"${k===cmpVar?' selected':''}>${t('cv_'+k)}</option>`).join('')}</select><span class="note" style="margin:0">${t('cKeep')}</span></div>
-   <div class="scroll"><table class="cmp">${head}${rows}</table></div>
-   <div class="cmpbar" style="margin-top:18px"><b>${t('cSaved')}</b><button data-act="add">${t('cAdd')}</button>${runs.length?`<button data-act="clear">${t('cClear')}</button>`:''}</div>
-   ${runs.length?`<div class="scroll"><table class="cmp">${rh}${rr}</table></div>`:`<p class="note">${t('cEmpty')}</p>`}`;
+  const rh=`<tr><th>#</th><th>mA (kg)</th><th>mB (kg)</th><th>vA1 (m/s, α)</th><th>vB1 (m/s, α)</th><th>ψ</th><th>e</th><th>|vA2|</th><th>|vB2|</th><th>ΔKE %</th><th>J</th><th></th></tr>`;
+  const rr=runs.map((o,i)=>{const r=solve(o);return `<tr><td>${i+1}</td>${runRow(o,r).map(c=>`<td>${c}</td>`).join('')}<td style="white-space:nowrap"><button class="mini-b" data-act="use" data-i="${i}" title="${t('cUse')}">↑</button> <button class="mini-b" data-act="del" data-i="${i}" aria-label="${t('cDel')}">✕</button></td></tr>`}).join('');
+  $('pane').innerHTML=exportBar()+
+   `<div class="cmpbar"><b>${t('cH1')}</b><span class="badge">${t('cBase')} ${c3nm(preset)}</span></div>
+    <p class="note" style="margin-top:0">${t('cKeep')}</p>
+    <div class="cmpbar"><label for="cmpVar">${t('cVary')}</label><select id="cmpVar">${Object.keys(CMPV).map(k=>`<option value="${k}"${k===cmpVar?' selected':''}>${t('cv_'+k)}</option>`).join('')}</select>
+     <label for="cmpOut">${t('cShow')}</label><select id="cmpOut">${Object.keys(CMPO).map(k=>`<option value="${k}"${k===cmpOut?' selected':''}>${CMPO[k][0]()} (${CMPO[k][1]})</option>`).join('')}</select></div>
+    <div class="chart big"><svg id="cmpch" role="img"></svg></div>
+    <p class="note">${t('cChN')}</p>
+    <div class="scroll"><table class="cmp">${head}${rows}</table></div>
+    <div class="cmpbar" style="margin-top:22px"><b>${t('cSaved')}</b><button data-act="add">${t('cAdd')}</button>${runs.length?`<button data-act="clear">${t('cClear')}</button>`:''}</div>
+    ${runs.length?`<div class="scroll"><table class="cmp">${rh}${rr}</table></div><p class="note">${t('cUseN')}</p>`:`<p class="note">${t('cEmpty')}</p>`}`;
+  drawCmp();
+}
+function drawCmp(){
+  const sv=$('cmpch');if(!sv)return;
+  const [on,ou,of_]=CMPO[cmpOut],[x0,x1]=cmpRange(cmpVar),pts=[];
+  let mx=0;
+  for(let i=0;i<=120;i++){const x=x0+(x1-x0)*i/120,y=of_(solve({...S,[cmpVar]:x}));pts.push([x,y]);if(y>mx)mx=y}
+  const cv=of_(solve(S));
+  plot(sv,{title:`${on()} ${t('cVs')} ${t('cv_'+cmpVar)}`,xl:t('cv_'+cmpVar),yl:`${on()} (${ou})`,xs:'x',ux:'',uy:ou,
+    x0,x1,y0:0,y1:mx>1e-9?mx*1.15:1,
+    series:[{n:on(),c:'var(--am)',p:pts,f:x=>of_(solve({...S,[cmpVar]:x}))}],
+    vlines:[{x:+S[cmpVar],c:'var(--cy)',txt:t('cNow')}],
+    marks:[{x:+S[cmpVar],y:cv,c:'var(--cy)',txt:`${fmt(+S[cmpVar])} → ${fmt(cv)} ${ou}`,big:1}]});
 }
 /* ---------- three-case comparison (headline section) ---------- */
 let c3m='loss';
@@ -1174,7 +1285,7 @@ const F=[
  {em:'🎱',c:'#ff7a59',p:0,sk:'billiard',th:['ลูกบิลเลียดแยกกันเป็นมุม 90°','เมื่อลูกบิลเลียดสองลูกที่มีมวลเท่ากันชนกันในแนวเฉียงโดยไม่มีการหมุน ลูกทั้งสองจะเคลื่อนที่แยกกันเป็นมุม 90° ผู้เล่นสนุกเกอร์ใช้หลักนี้คาดคะเนทิศทางของลูกขาว'],en:['The 90° billiard trick','Two equal billiard balls hit off-centre with no spin fly apart at exactly 90°! Snooker players use this to guess where the cue ball goes.']},
  {em:'🚗',c:'#f5a524',p:1,sk:'car',th:['โครงสร้างที่ยุบตัวช่วยปกป้องผู้โดยสาร','ด้านหน้ารถยนต์ออกแบบให้ยุบตัวได้ (crumple zone) ซึ่งเทียบได้กับการชนที่มีค่า e ต่ำ พลังงานจากการชนจึงถูกใช้ไปกับการทำให้โครงรถเสียรูป แทนที่จะส่งผ่านไปยังผู้โดยสาร'],en:['Cars crumple to protect us','The front of a car is built to crumple, like choosing a low e. The crash energy goes into bending metal instead of reaching the people inside.']},
  {em:'🎾',c:'#a3e635',p:'tennis',sk:'tennis',th:['ลูกเทนนิสต้องผ่านการทดสอบการเด้ง','ลูกเทนนิสที่ใช้แข่งขันต้องเด้งกลับได้สูง 135–147 cm เมื่อปล่อยจากความสูง 254 cm ซึ่งเทียบเป็นค่า e ประมาณ 0.73–0.76'],en:['Tennis balls take a bounce test','Before matches, a tennis ball is dropped from 254 cm and must bounce back 135–147 cm. That is an e of about 0.73–0.76. Too low and it fails!']},
- {em:'🏀',c:'#38bdf8',p:'basketball',sk:'basketball',th:['หาค่า e ได้ด้วยตนเอง','ปล่อยลูกบอลจากความสูงที่ทราบค่า วัดความสูงที่เด้งกลับ แล้วคำนวณ e = √(ความสูงที่เด้ง ÷ ความสูงที่ปล่อย) เช่น ปล่อยจาก 1 m เด้งกลับ 64 cm จะได้ e = 0.8'],en:['Measure e at home','Drop a ball and measure how high it bounces. e = √(bounce height ÷ drop height). Drop it from 1 m, it bounces 64 cm, so e = 0.8.']},
+ {em:'🏀',c:'#38bdf8',p:'custom',sk:'custom',th:['หาค่า e ได้ด้วยตนเอง','ปล่อยลูกบอลจากความสูงที่ทราบค่า วัดความสูงที่เด้งกลับ แล้วคำนวณ e = √(ความสูงที่เด้ง ÷ ความสูงที่ปล่อย) เช่น ปล่อยจาก 1 m เด้งกลับ 64 cm จะได้ e = 0.8'],en:['Measure e at home','Drop a ball and measure how high it bounces. e = √(bounce height ÷ drop height). Drop it from 1 m, it bounces 64 cm, so e = 0.8.']},
  {em:'🚚',c:'#c084fc',p:2,sk:'truck',th:['วัตถุที่เบากว่าเปลี่ยนความเร็วมากกว่า','เมื่อวัตถุมวลน้อยชนกับวัตถุมวลมาก วัตถุที่เบากว่าจะกระดอนกลับและเปลี่ยนความเร็วไปมาก ดังเช่นกรณีที่ 3 จึงควรคาดเข็มขัดนิรภัยทุกครั้งที่โดยสารรถ'],en:['The little one flies further','When something light hits something heavy, the light one bounces back much harder, just like Case 3 here. That is why seatbelts matter!']},
  {em:'🕵️',c:'#22d3ee',p:'gamecrash',th:['การวิเคราะห์อุบัติเหตุ','วิศวกรใช้มุมที่รถกระเด็นออกไปและตำแหน่งที่รถหยุดนิ่ง คำนวณย้อนกลับเพื่อหาความเร็วก่อนชน โดยใช้หลักการอนุรักษ์โมเมนตัมเช่นเดียวกับเว็บไซต์นี้'],en:['Crash detectives','Engineers use the angles cars fly off at and where they stop to work backwards to the speeds before a crash, using the same momentum rules as this site.']},
  {em:'🎮',c:'#fb7185',p:'game',th:['เกมคอมพิวเตอร์ใช้สมการเดียวกัน','เกมที่มีวัตถุชนกันใช้สมการการดลแบบเดียวกับเว็บไซต์นี้ คอมพิวเตอร์คำนวณซ้ำหลายสิบครั้งต่อวินาทีเพื่อให้ภาพเคลื่อนไหวต่อเนื่อง'],en:['Games use these equations','Games with bumping objects use the same impulse equations as this site, solved dozens of times every second so it looks smooth.']},
@@ -1194,18 +1305,18 @@ const TH={th:[
  ['Kinetic energy lost','ΔKE = ½ · m<sub>A</sub>m<sub>B</sub>/(m<sub>A</sub>+m<sub>B</sub>) · (1 − e²) · (v<sub>A1,n</sub> − v<sub>B1,n</sub>)²','No loss at e = 1; the smaller e is, the more energy is lost.'],
  ['Bouncing on the floor','e = √(h<sub>1</sub> ÷ h<sub>0</sub>)','h<sub>0</sub> is the drop height and h<sub>1</sub> the first bounce height (no air resistance).']]};
 const AB={th:[
- ['คณะผู้จัดทำ','<p class="dept">รายวิชา <b>ME213 Engineering Dynamics</b><br>อาจารย์ประจำวิชา <b>รองศาสตราจารย์ ธีรภัทร หลิ่มบุญเรือง</b><br>สาขาวิชาวิศวกรรมเครื่องกล คณะวิศวกรรมศาสตร์<br>มหาวิทยาลัยศรีนครินทรวิโรฒ</p><ul class="team"><li><span>นางสาวกัณกมล พลโยธา</span><b>68109010037</b></li><li><span>นายกันตินันท์ ศิริรัตน์ฤกษ์</span><b>68109010038</b></li><li><span>นายกิตติคุณ ทองลือ</span><b>68109010039</b></li><li><span>นายจิรภัทร ใจคำ</span><b>68109010045</b></li><li><span>นายธนโชติ ขจิตกุลพัชร</span><b>68109010057</b></li><li><span>นายธนวิชญ์ ประคองทรัพย์</span><b>68109010060</b></li><li><span>นายนรานันทน์ แสงสุวรรณ์</span><b>68109010066</b></li></ul>'],
+ ['คณะผู้จัดทำ','<p class="dept">รายวิชา <b>ME213 Engineering Dynamics</b><br>อาจารย์ประจำวิชา <b>รองศาสตราจารย์ ดร.ธีรภัทร หลิ่มบุญเรือง</b><br>สาขาวิชาวิศวกรรมเครื่องกล คณะวิศวกรรมศาสตร์<br>มหาวิทยาลัยศรีนครินทรวิโรฒ</p><ul class="team"><li><span>นางสาวกัณกมล พลโยธา</span><b>68109010037</b></li><li><span>นายกันตินันท์ ศิริรัตน์ฤกษ์</span><b>68109010038</b></li><li><span>นายกิตติคุณ ทองลือ</span><b>68109010039</b></li><li><span>นายจิรภัทร ใจคำ</span><b>68109010045</b></li><li><span>นายธนโชติ ขจิตกุลพัชร</span><b>68109010057</b></li><li><span>นายธนวิชญ์ ประคองทรัพย์</span><b>68109010060</b></li><li><span>นายนรานันทน์ แสงสุวรรณ์</span><b>68109010066</b></li></ul>'],
  ['ชื่อโครงงาน','<p>โปรแกรมจำลองสถานการณ์การชนแบบ 3 มิติ และวิเคราะห์ผลกระทบของสัมประสิทธิ์การคืนสภาพทางพลศาสตร์</p><p style="color:var(--mute);margin-top:6px">Development of a 3D Oblique Impact Simulation and Dynamic Analysis of the Coefficient of Restitution</p>'],
  ['ขอบเขตและสมมติฐานทางฟิสิกส์','<ul><li>วัตถุเป็นทรงกลมแข็งเกร็ง 2 ชิ้น ไม่มีแรงภายนอกกระทำในช่วงเวลาสั้น ๆ ที่เกิดการชน</li><li>ผิวสัมผัสลื่น ไม่มีแรงเสียดทานตามระนาบสัมผัส วัตถุจึงเลื่อนที่โดยไม่หมุน</li><li>รัศมีของทรงกลมทั้งสองเท่ากับ 1 m (rA + rB = 2 m) ระยะเยื้องศูนย์กลางจึงเท่ากับ d = 2 sin θ</li><li>แสดงผลได้ทั้งมุมมอง 2 มิติ (ตามขอบเขตเดิม มองจากด้านบน) และมุมมอง 3 มิติ</li><li>การทดลองเพิ่มเติม (ลูกตุ้มและการเด้งของลูกบอล) คิดแรงโน้มถ่วงด้วย แต่ไม่คิดแรงต้านอากาศ</li></ul>'],
- ['ข้อจำกัดของแบบจำลอง','<ul><li><b>ไม่มีการหมุน:</b> สมมติให้ผิวสัมผัสลื่น จึงไม่มีแรงเสียดทานและไม่มีโมเมนตัมเชิงมุม วัตถุจริงที่มีสปิน เช่น ลูกบิลเลียดหรือลูกเทนนิส จะมีพฤติกรรมต่างออกไป</li><li><b>การชนเกิดขึ้นทันที:</b> ถือว่าช่วงเวลาที่สัมผัสกันสั้นมากจนตำแหน่งไม่เปลี่ยน จึงไม่แสดงการยุบตัวและการคืนตัวของวัตถุระหว่างชน</li><li><b>วัตถุแข็งเกร็ง:</b> ไม่คิดการเสียรูปถาวร ภาพรถยุบในหน้าจอเป็นเพียงภาพประกอบ ไม่ได้นำมาคำนวณ</li><li><b>ไม่คิดแรงต้านอากาศ:</b> ในการทดลองการเด้ง ลูกจริงจะเด้งได้ต่ำกว่าผลจากแบบจำลองเล็กน้อย</li><li><b>ค่า e บางค่าเป็นค่าสมมติ:</b> ค่าของลูกบาสเกตบอล วอลเลย์บอล ฟุตบอล และค่าสัมประสิทธิ์แรงเสียดทานถนน μ ยังไม่ได้อ้างอิงจากการทดลองจริง</li><li><b>ส่วนที่เพิ่มเติมจากขอบเขตเดิม:</b> การไถลของรถหลังชน การเด้งขอบโต๊ะบิลเลียด และการแกว่งของลูกตุ้ม ต้องคิดแรงโน้มถ่วงและแรงเสียดทานด้วย จึงอยู่นอกสมมติฐาน “ไม่มีแรงภายนอก” ของการชนหลัก แต่ไม่กระทบตัวเลขในตารางผลลัพธ์</li></ul>'],
+ ['ข้อจำกัดของแบบจำลอง','<ul><li><b>ไม่มีการหมุน:</b> สมมติให้ผิวสัมผัสลื่น จึงไม่มีแรงเสียดทานและไม่มีโมเมนตัมเชิงมุม วัตถุจริงที่มีสปิน เช่น ลูกบิลเลียดหรือลูกเทนนิส จะมีพฤติกรรมต่างออกไป</li><li><b>การชนเกิดขึ้นทันที:</b> ถือว่าช่วงเวลาที่สัมผัสกันสั้นมากจนตำแหน่งไม่เปลี่ยน จึงไม่แสดงการยุบตัวและการคืนตัวของวัตถุระหว่างชน</li><li><b>วัตถุแข็งเกร็ง:</b> ไม่คิดการเสียรูปถาวร ภาพรถยุบในหน้าจอเป็นเพียงภาพประกอบ ไม่ได้นำมาคำนวณ</li><li><b>ไม่คิดแรงต้านอากาศ:</b> ในการทดลองการเด้ง ลูกจริงจะเด้งได้ต่ำกว่าผลจากแบบจำลองเล็กน้อย</li><li><b>ค่าเริ่มต้นบางค่าเป็นค่าสมมติ:</b> ค่า e ของลูกบอลที่กำหนดเอง และค่าสัมประสิทธิ์แรงเสียดทานถนน μ ยังไม่ได้อ้างอิงจากการวัดจริง ส่วนค่า e ของลูกเทนนิสอ้างอิงจากเกณฑ์ ITF</li><li><b>ส่วนที่เพิ่มเติมจากขอบเขตเดิม:</b> การไถลของรถหลังชน การเด้งขอบโต๊ะบิลเลียด และการแกว่งของลูกตุ้ม ต้องคิดแรงโน้มถ่วงและแรงเสียดทานด้วย จึงอยู่นอกสมมติฐาน “ไม่มีแรงภายนอก” ของการชนหลัก แต่ไม่กระทบตัวเลขในตารางผลลัพธ์</li></ul>'],
  ['การประยุกต์ใช้ในงานวิศวกรรม','<ul><li><b>การวิเคราะห์อุบัติเหตุจราจร:</b> คำนวณย้อนกลับหาความเร็วก่อนชนจากมุมการกระเด็นและตำแหน่งสุดท้าย</li><li><b>อุปกรณ์กีฬาและวัสดุดูดซับแรงกระแทก:</b> เลือกวัสดุที่มีค่า e เหมาะสม เช่น ลูกกอล์ฟและลูกบิลเลียดต้องการ e สูง กันชนรถยนต์ต้องการ e ต่ำ</li><li><b>ระบบฟิสิกส์ในคอมพิวเตอร์และหุ่นยนต์:</b> ใช้สมการการดลในการจำลองการเคลื่อนที่และป้องกันการชน</li></ul>'],
  ['เครื่องมือที่ใช้','<p>HTML, CSS และ JavaScript แสดงภาพ 3 มิติด้วยไลบรารี Three.js ทำงานบนเว็บเบราว์เซอร์ได้ทันทีโดยไม่ต้องติดตั้งโปรแกรม</p>'],
  ['เอกสารอ้างอิง','<ol class="refs"><li>Hibbeler, R. C. <i>Engineering Mechanics: Dynamics</i>. Pearson Education. บทที่ 15 Kinetics of a Particle: Impulse and Momentum หัวข้อ 15.4 Impact</li><li>เอกสารประกอบการสอนรายวิชา ME213 Engineering Dynamics บทที่ 15 การดลและโมเมนตัม หัวข้อ 15.4 การกระทบ</li><li>International Tennis Federation. <i>ITF Approved Tennis Balls, Classified Surfaces &amp; Recognised Courts: A Guide to Products &amp; Test Methods</i>. เกณฑ์การเด้งของลูกเทนนิสตามกฎข้อ 3 และภาคผนวก 1 <a href=\'https://www.itftennis.com/media/4420/2023-technical-booklet.pdf\'>itftennis.com</a></li><li>Three.js — ไลบรารีสำหรับแสดงผลภาพสามมิติบนเว็บเบราว์เซอร์ <a href=\'https://threejs.org\'>threejs.org</a></li></ol>']],
  en:[
- ['Project team','<p class="dept"><b>ME213 Engineering Dynamics</b><br>Instructor: <b>Assoc. Prof. Teerapat Limboonruang</b><br>Department of Mechanical Engineering, Faculty of Engineering<br>Srinakharinwirot University</p><ul class="team"><li><span>นางสาวกัณกมล พลโยธา</span><b>68109010037</b></li><li><span>นายกันตินันท์ ศิริรัตน์ฤกษ์</span><b>68109010038</b></li><li><span>นายกิตติคุณ ทองลือ</span><b>68109010039</b></li><li><span>นายจิรภัทร ใจคำ</span><b>68109010045</b></li><li><span>นายธนโชติ ขจิตกุลพัชร</span><b>68109010057</b></li><li><span>นายธนวิชญ์ ประคองทรัพย์</span><b>68109010060</b></li><li><span>นายนรานันทน์ แสงสุวรรณ์</span><b>68109010066</b></li></ul>'],
+ ['Project team','<p class="dept"><b>ME213 Engineering Dynamics</b><br>Instructor: <b>Assoc. Prof. Dr. Teerapat Limboonruang</b><br>Department of Mechanical Engineering, Faculty of Engineering<br>Srinakharinwirot University</p><ul class="team"><li><span>นางสาวกัณกมล พลโยธา</span><b>68109010037</b></li><li><span>นายกันตินันท์ ศิริรัตน์ฤกษ์</span><b>68109010038</b></li><li><span>นายกิตติคุณ ทองลือ</span><b>68109010039</b></li><li><span>นายจิรภัทร ใจคำ</span><b>68109010045</b></li><li><span>นายธนโชติ ขจิตกุลพัชร</span><b>68109010057</b></li><li><span>นายธนวิชญ์ ประคองทรัพย์</span><b>68109010060</b></li><li><span>นายนรานันทน์ แสงสุวรรณ์</span><b>68109010066</b></li></ul>'],
  ['Project title','<p>Development of a 3D Oblique Impact Simulation and Dynamic Analysis of the Coefficient of Restitution</p>'],
  ['Scope and assumptions','<ul><li>Two rigid spheres; no external force acts during the short impact.</li><li>Smooth contact with no friction along the contact plane, so the bodies translate without rotating.</li><li>Both spheres have radius 1 m (rA + rB = 2 m), so the offset is d = 2 sin θ.</li><li>Results can be viewed in 2D (the original scope, seen from above) or in 3D.</li><li>The extra experiments (cradle and bouncing balls) include gravity but no air resistance.</li></ul>'],
- ['Model limitations','<ul><li><b>No rotation:</b> contact is assumed smooth, so there is no friction and no angular momentum. Real spinning balls behave differently.</li><li><b>Instantaneous impact:</b> contact is assumed short enough that positions do not change, so no compression and restitution phase is drawn.</li><li><b>Rigid bodies:</b> permanent deformation is not modelled; the crumpling cars are illustration only.</li><li><b>No air resistance:</b> in the bounce tests a real ball rebounds slightly lower than the model predicts.</li><li><b>Some e values are assumed:</b> basketball, volleyball, football and the road friction μ are not yet based on measurement.</li><li><b>Beyond the original scope:</b> car skidding, cushion rebounds and the cradle need gravity and friction, so they sit outside the “no external force” assumption, but they do not affect the impact results table.</li></ul>'],
+ ['Model limitations','<ul><li><b>No rotation:</b> contact is assumed smooth, so there is no friction and no angular momentum. Real spinning balls behave differently.</li><li><b>Instantaneous impact:</b> contact is assumed short enough that positions do not change, so no compression and restitution phase is drawn.</li><li><b>Rigid bodies:</b> permanent deformation is not modelled; the crumpling cars are illustration only.</li><li><b>No air resistance:</b> in the bounce tests a real ball rebounds slightly lower than the model predicts.</li><li><b>Some default values are assumed:</b> the custom ball’s e and the road friction μ are not based on measurement; the tennis ball’s e follows the ITF test.</li><li><b>Beyond the original scope:</b> car skidding, cushion rebounds and the cradle need gravity and friction, so they sit outside the “no external force” assumption, but they do not affect the impact results table.</li></ul>'],
  ['Engineering applications','<ul><li><b>Accident reconstruction:</b> working back to pre-crash speeds from rebound angles and final positions.</li><li><b>Sports and impact-absorbing materials:</b> choosing materials by e, high for golf and billiard balls, low for car bumpers.</li><li><b>Physics engines and robotics:</b> impulse equations for motion simulation and collision avoidance.</li></ul>'],
  ['Built with','<p>HTML, CSS and JavaScript, with 3D graphics by Three.js. Runs in any modern web browser with no installation.</p>'],
  ['References','<ol class="refs"><li>Hibbeler, R. C. <i>Engineering Mechanics: Dynamics</i>. Pearson Education. Chapter 15 Kinetics of a Particle: Impulse and Momentum, Section 15.4 Impact.</li><li>ME213 Engineering Dynamics lecture notes, Chapter 15 Impulse and Momentum, Section 15.4 Impact.</li><li>International Tennis Federation. <i>ITF Approved Tennis Balls, Classified Surfaces &amp; Recognised Courts: A Guide to Products &amp; Test Methods</i>. Ball rebound criteria, Rule 3 and Appendix I. <a href=\'https://www.itftennis.com/media/4420/2023-technical-booklet.pdf\'>itftennis.com</a></li><li>Three.js — 3D graphics library for the web. <a href=\'https://threejs.org\'>threejs.org</a></li></ol>']]};
@@ -1216,7 +1327,7 @@ const MN={th:[
  ['4. แถบควบคุมบนจอจำลอง','<ul><li><b>▶ / ⏸</b> เล่นหรือหยุดการจำลอง</li><li><b>↺</b> เล่นซ้ำตั้งแต่ต้น</li><li><b>ความเร็ว</b> 1× ถึง 0.1× สำหรับดูจังหวะชนแบบสโลว์โมชัน</li><li><b>แถบเวลา</b> ลากเพื่อเลื่อนไปยังเวลาที่ต้องการ โดย t = 0 คือขณะชน</li><li><b>📈</b> เปิดหรือปิดกราฟลอยบนจอ ลากมุมซ้ายล่างเพื่อปรับขนาด</li><li><b>⌖</b> เปลี่ยนมุมกล้อง กดซ้ำเพื่อสลับ 4 มุม</li><li><b>⛶</b> ขยายจอเต็มหน้าจอ กด Esc เพื่อออก</li></ul>'],
  ['5. การอ่านผลลัพธ์','<ul><li><b>ประโยคสรุป:</b> บอกอัตราเร็วก่อนและหลังชนของทั้งสองวัตถุ พร้อมพลังงานที่สูญเสีย</li><li><b>ตารางผลลัพธ์:</b> v<sub>n</sub>, |v<sub>t</sub>|, อัตราเร็ว, โมเมนตัม p<sub>x</sub> และ p<sub>y</sub>, และพลังงานจลน์ของแต่ละวัตถุ</li><li><b>กล่องตรวจสอบกฎการอนุรักษ์:</b> เทียบโมเมนตัมรวมก่อนกับหลังชนทั้งสามแกน</li><li><b>แท็บกราฟ:</b> พลังงานที่สูญเสียเทียบกับ e, อัตราเร็วกับเวลา, ระยะห่างกับเวลา</li><li><b>แท็บตารางเปรียบเทียบ:</b> บันทึกค่าที่ตั้งไว้เก็บไว้เทียบกันหลายชุด</li><li><b>แท็บการตรวจสอบความถูกต้อง:</b> เทียบผลโปรแกรมกับผลคำนวณมือ</li></ul><p>เลื่อนเมาส์บนกราฟเพื่ออ่านค่าทุกเส้น ณ เวลานั้น</p>'],
  ['6. หัวข้อเปรียบเทียบการชนทั้ง 3 รูปแบบ','<ul><li>อยู่ถัดจากแบบจำลอง หรือกดเมนู <b>เปรียบเทียบ 3 กรณี</b> ด้านบน</li><li><b>ตารางค่าที่แก้ไขได้:</b> พิมพ์ค่าใหม่ลงช่องไหนก็ได้ กราฟแท่ง กราฟเส้น และตารางสรุปจะเปลี่ยนตามทันที</li><li><b>การจดจำค่า:</b> แต่ละกรณีเก็บค่าของตัวเองแยกกัน สลับไปกรณีอื่นแล้วกลับมาค่าที่ตั้งไว้ยังอยู่ และยังอยู่แม้ปิดเว็บไปแล้วเปิดใหม่</li><li><b>เชื่อมกับแบบจำลองสองทาง:</b> ปรับค่าในแบบจำลองด้านบน ตารางนี้เปลี่ยนตาม และปรับในตารางนี้ แบบจำลองก็เปลี่ยนตาม</li><li><b>ปุ่มเปิดในแบบจำลอง:</b> ส่งค่าของกรณีนั้นขึ้นไปแสดงบนจอ 3 มิติทันที</li><li><b>ปุ่มคืนค่า:</b> ↺ คืนค่ากรณีนี้ (ที่แถบซ้ายของแบบจำลอง) คืนเฉพาะกรณีที่กำลังใช้ ส่วน ↺ คืนค่าทั้ง 3 กรณี คืนทั้งหมดกลับเป็นค่าตามรายงาน</li><li><b>กราฟแท่ง:</b> เลือกได้ว่าจะเทียบพลังงานที่สูญเสีย อัตราเร็วหลังชน การดล หรือพลังงานจลน์</li><li><b>กราฟเส้น:</b> แสดงพลังงานที่สูญเสียเทียบกับ e ของทั้งสามกรณีในภาพเดียว จุดบนเส้นคือค่า e ที่ตั้งไว้ของกรณีนั้น</li></ul>'],
- ['7. การทดลองเพิ่มเติมและเกม','<ul><li><b>ลูกตุ้มนิวตัน:</b> ปรับจำนวนลูก จำนวนลูกที่ดึง มุมที่ดึง และค่า e</li><li><b>การเด้งของลูกบอล:</b> เลือกลูกเทนนิส บาสเกตบอล วอลเลย์บอล ฟุตบอล หรือกำหนดมวลและรัศมีเอง</li><li><b>เกม:</b> ต้องกดปุ่มเริ่มเล่นก่อนเกมจึงจะแสดง มี 2 เกมคือเกมบิลเลียดและเกมนักสืบอุบัติเหตุ</li></ul>'],
+ ['7. การทดลองเพิ่มเติมและแบบฝึกคำนวณ','<ul><li><b>ลูกตุ้มนิวตัน:</b> ปรับจำนวนลูก จำนวนลูกที่ดึง มุมที่ดึง และค่า e เพื่อดูการส่งผ่านโมเมนตัมเป็นทอด ๆ</li><li><b>การเด้งของลูกบอล:</b> เลือกลูกเทนนิสเพื่อตรวจสอบกับเกณฑ์มาตรฐาน ITF หรือเลือกลูกกำหนดเองเพื่อตั้งมวลและรัศมีแล้วหาค่า e จาก e = √(h₁/h₀)</li><li><b>แบบฝึกคำนวณ:</b> ต้องกดปุ่มก่อนจึงจะแสดง มี 2 ชุด ชุดแรกคือโจทย์หาแนวการชนบนโต๊ะบิลเลียด ผู้ใช้คำนวณมุมเล็งแล้วยิงตามคำตอบเพื่อตรวจสอบ ชุดที่สองคือโจทย์นักสืบอุบัติเหตุ ผู้ใช้คำนวณย้อนกลับจากรอยไถลเพื่อหาความเร็วก่อนชน ทั้งสองชุดมีวิธีทำแสดงเป็นขั้นตอนและนับคะแนนความถูกต้อง</li></ul>'],
  ['8. การส่งออกข้อมูล','<p>แท็บตารางผลลัพธ์ ตารางเปรียบเทียบ และการตรวจสอบ มีปุ่ม <b>คัดลอกตาราง</b> และ <b>ดาวน์โหลด CSV</b></p><p>ปุ่มคัดลอกใช้ได้ทุกที่ นำไปวางใน Excel หรือ Google Sheets ได้ทันที ส่วนปุ่มดาวน์โหลดใช้ได้เมื่อเปิดจากลิงก์เว็บไซต์</p>'],
  ['9. ข้อควรรู้และความต้องการของระบบ','<ul><li>ใช้ได้กับเว็บเบราว์เซอร์ทั่วไปทั้งบนคอมพิวเตอร์ แท็บเล็ต และมือถือ ไม่ต้องติดตั้งโปรแกรม</li><li>ต้องเชื่อมต่ออินเทอร์เน็ตขณะเปิด เนื่องจากไลบรารีแสดงภาพ 3 มิติโหลดจากอินเทอร์เน็ต</li><li>หากขึ้นข้อความว่าโหลดภาพ 3 มิติไม่สำเร็จ ส่วนคำนวณ ตาราง และกราฟยังใช้งานได้ตามปกติ</li><li>เสียงจะเริ่มทำงานหลังคลิกครั้งแรก ตามข้อกำหนดของเบราว์เซอร์ และปิดได้ที่ปุ่มลำโพง</li><li>โปรแกรมจำจดจำการตั้งค่าโหมดสี ขนาดตัวอักษร และผลที่บันทึกไว้ในเครื่องของผู้ใช้</li></ul>']],
  en:[['Screen layout','<p>Top bar, case list on the left, 3D stage in the middle, inputs on the right, results below.</p>'],
@@ -1225,7 +1336,7 @@ const MN={th:[
  ['Playback controls','<ul><li>▶/⏸ play or pause · ↺ replay · speed 1× to 0.1×</li><li>Timeline: t = 0 is the impact</li><li>📈 chart overlay · ⌖ camera angles · ⛶ full screen</li></ul>'],
  ['Reading the results','<p>Summary sentence, results table with momentum, conservation check, chart tabs, saved-run comparison and validation.</p>'],
  ['Comparing all three cases','<ul><li>Right below the simulator, or use the <b>Compare 3 cases</b> link in the top menu.</li><li><b>Editable table:</b> type a new value in any cell; the bar chart, the line chart and the summary update at once.</li><li><b>Each case remembers its own values</b>, so switching away and back keeps them — and they survive closing the page.</li><li><b>Two-way link:</b> change a value in the simulator and this table follows; change it here and the simulator follows.</li><li><b>Open in the simulator</b> sends that case straight to the 3D view.</li><li><b>Reset:</b> ↺ Reset this case (next to the case list) restores only the active case; ↺ Reset all three cases restores every one to the report values.</li><li><b>Bar chart:</b> compare energy lost, speeds after impact, impulse or kinetic energy.</li><li><b>Line chart:</b> energy lost vs e for all three cases at once; the dot marks each case’s own e.</li></ul>'],
- ['Extra experiments and games','<p>Newton’s cradle, ball bounce tests, and two games that only appear after you press start.</p>'],
+ ['Extra experiments and practice problems','<p>Newton’s cradle; a ball bounce test with the ITF tennis standard and a ball you define; and two worked problems — the line-of-impact aim angle and the crash investigation — each with step-by-step working and a score. They appear only after you press the button.</p>'],
  ['Exporting data','<p>Copy table works everywhere; CSV download works when the page is opened from its website link.</p>'],
  ['Requirements','<p>Any modern browser, no installation. An internet connection is needed for the 3D library. Sound starts after the first click.</p>']]};
 function renderManual(){const g=$('mngrid');if(g)g.innerHTML=MN[L].map(([h,b])=>`<article class="tc"><h3>${h}</h3>${b}</article>`).join('')}
@@ -1828,6 +1939,10 @@ $('custom').addEventListener('click',e=>{const b=e.target.closest('button[data-a
 $('pane').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;
   if(b.dataset.act==='copy'){doCopy(b);return}if(b.dataset.act==='csv'){doCSV(b);return}
   const runs=loadRuns();
+  if(b.dataset.act==='use'){const o=runs[+b.dataset.i];
+    if(o){for(const k in o)if(k in S)S[k]=o[k];wSave();render();setPlay(true);
+      $('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
+    return}
   if(b.dataset.act==='add'){runs.push({...S});if(runs.length>20)runs.shift()}else if(b.dataset.act==='del')runs.splice(+b.dataset.i,1);else if(b.dataset.act==='clear')runs.length=0;
   store.set('cl-runs',JSON.stringify(runs));renderCompare()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dataset.tab;buildTabs();renderDock()});
